@@ -936,6 +936,38 @@
         localStorage.removeItem(getProgressKey());
     }
 
+    function getPlayerDocId(name) {
+        return normalizeText(name || '').replace(/[^a-z0-9\u0600-\u06FF]/g, '_') || 'player';
+    }
+
+    async function syncCloudPlayerStats() {
+        if (!playerName) return;
+        try {
+            const docRef = doc(db, "leaderboard", getPlayerDocId(playerName));
+            const snap = await getDoc(docRef);
+            if (!snap.exists()) return;
+            const data = snap.data();
+            const cloudAns = Number(data.answeredCount || 0);
+            const cloudUnans = Number(data.unansweredCount || 0);
+            const cloudBest = Number(data.bestScore || 0);
+
+            if (cloudAns > answeredCount) answeredCount = cloudAns;
+            if (cloudUnans > unansweredCount) unansweredCount = cloudUnans;
+            if (cloudBest > bestScore) {
+                bestScore = cloudBest;
+                localStorage.setItem('topbinz_best', bestScore);
+            }
+            savedAnsweredCount = Math.max(savedAnsweredCount, cloudAns, answeredCount);
+            savedUnansweredCount = Math.max(savedUnansweredCount, cloudUnans, unansweredCount);
+
+            updateStats();
+            updateUnlimitedButtonLabel();
+        } catch (err) {
+            console.error("syncCloudPlayerStats error:", err);
+        }
+    }
+
+
     function updateUnlimitedButtonLabel() {
         const titleEl = document.getElementById('unlimitedModeTitle');
         const descEl = document.getElementById('unlimitedModeDesc');
@@ -1026,6 +1058,7 @@
         const rBtn = document.getElementById('restartFromZeroBtn');
         if (rBtn) rBtn.style.display = (usedIndices.length > 0 && usedIndices.length < QUESTIONS.length) ? 'flex' : 'none';
         updateAdminUI();
+        syncCloudPlayerStats();
         showScreen('homeScreen');
     } else {
         updateAdminUI();
@@ -1076,6 +1109,7 @@
         const rBtn = document.getElementById('restartFromZeroBtn');
         if (rBtn) rBtn.style.display = (usedIndices.length > 0 && usedIndices.length < QUESTIONS.length) ? 'flex' : 'none';
         updateAdminUI();
+        syncCloudPlayerStats();
         showScreen('homeScreen');
     };
 
@@ -1118,6 +1152,7 @@
         currentMode = mode;
         if (mode === 'unlimited') {
             loadLocalProgress();
+            if (answeredCount === 0) syncCloudPlayerStats();
         } else {
             // في تسديدة اليوم لا نمسح تقدم الطور المفتوح المحفوظ
         }
@@ -1186,7 +1221,7 @@
         if (deltaAns <= 0 && deltaUnans <= 0) return;
 
         try {
-            const safeDocId = normalizeText(playerName).replace(/[^a-z0-9\u0600-\u06FF]/g, '_') || 'player';
+            const safeDocId = getPlayerDocId(playerName);
             const docRef = doc(db, "leaderboard", safeDocId);
             const snap = await getDoc(docRef);
             const prevBest = snap.exists() ? (snap.data().bestScore || 0) : 0;
@@ -1215,7 +1250,7 @@
         statusEl.innerText = 'جاري حفظ النتيجة في السحابة...';
 
         try {
-            const safeDocId = normalizeText(playerName).replace(/[^a-z0-9\u0600-\u06FF]/g, '_') || 'player';
+            const safeDocId = getPlayerDocId(playerName);
             const docRef = doc(db, "leaderboard", safeDocId);
             const snap = await getDoc(docRef);
 
@@ -1387,14 +1422,17 @@
                 }
             }
             if (candidates.length === 0) {
-                // إعادة تدوير المستويات الأعلى فقط دون إعادة أسئلة المستوى الأول
-                const minAllowedLevel = currentLvl > 1 ? 2 : 1;
-                usedIndices = usedIndices.filter(idx => QUESTIONS[idx] && QUESTIONS[idx].level < minAllowedLevel);
+                // إعادة تدوير أسئلة المستوى الحالي أولاً ثم المستويات الأعلى
+                usedIndices = usedIndices.filter(idx => QUESTIONS[idx] && QUESTIONS[idx].level !== currentLvl);
                 for (let i = 0; i < QUESTIONS.length; i++) {
-                    if (!usedIndices.includes(i) && QUESTIONS[i].level >= minAllowedLevel) {
+                    if (!usedIndices.includes(i) && QUESTIONS[i].level === currentLvl) {
                         candidates.push(i);
                     }
                 }
+            }
+            if (candidates.length === 0) {
+                usedIndices = [];
+                for (let i = 0; i < QUESTIONS.length; i++) candidates.push(i);
             }
 
             const idx = candidates[Math.floor(Math.random() * candidates.length)];
