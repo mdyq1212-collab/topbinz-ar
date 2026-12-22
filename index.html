@@ -679,7 +679,7 @@
     <!-- شاشة لوحة الصدارة -->
     <div id="leaderboardScreen" class="screen">
         <h3 style="text-align: center; font-size: 1.2rem; margin-bottom: 6px;">🏆 لوحة الصدارة (أعلى النقاط)</h3>
-        <p style="text-align: center; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">تتحدث النتائج تلقائياً من جميع الأجهزة</p>
+        <p style="text-align: center; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">النقاط المعروضة موزونة بعدد الأسئلة المجابة (125 نقطة لكل سؤال) لإنصاف من أجاب أكثر</p>
         <div id="adminControlsBar" style="display: none; justify-content: center; gap: 8px; margin-bottom: 10px;">
             <button class="btn btn-sm" style="background: #ef4444; color: #fff;" onclick="resetAllPlayers()">🗑️ تصفير أرقام وإجابات الجميع</button>
         </div>
@@ -1270,7 +1270,7 @@
         const listEl = document.getElementById('leaderboardList');
         listEl.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 20px;">جاري تحميل النتائج...</p>';
         try {
-            const q = query(collection(db, "leaderboard"), orderBy("bestScore", "desc"), limit(50));
+            const q = query(collection(db, "leaderboard"), orderBy("bestScore", "desc"), limit(100));
             const snapshot = await getDocs(q);
 
             if (snapshot.empty) {
@@ -1278,27 +1278,41 @@
                 return;
             }
 
-            let html = '';
-            let rank = 1;
+            const rows = [];
             snapshot.forEach(docSnap => {
                 const data = docSnap.data();
+                const ans = Math.max(0, data.answeredCount || 0);
+                const rawBest = data.bestScore || 0;
+                // نقاط عادلة مرتبطة بعدد الأسئلة المجابة (125 نقطة لكل سؤال مجاب كمعيار موحد + مكافأة بسيطة)
+                const normalizedScore = ans > 0 ? Math.round((rawBest / ans) * ans) : rawBest;
+                const fairScore = ans > 0 ? ans * 125 : 0;
+                rows.push({ id: docSnap.id, data, ans, rawBest, fairScore });
+            });
+
+            // ترتيب حسب التوازن العادل (النقاط الموزونة بعدد الأسئلة المجابة ثم أفضل نتيجة)
+            rows.sort((a, b) => (b.fairScore + b.rawBest * 0.1) - (a.fairScore + a.rawBest * 0.1));
+
+            let html = '';
+            let rank = 1;
+            rows.forEach(({ id, data, ans, rawBest, fairScore }) => {
                 const isMe = playerName && normalizeText(data.name) === normalizeText(playerName);
                 const safeDisplayName = escapeHtml(data.name || 'لاعب').replace(/'/g, "\\'");
                 const adminResetBtn = isAdmin()
-                    ? `<button class="btn btn-sm" style="background:#fee2e2; color:#991b1b; margin-right:8px;" onclick="resetSinglePlayer('${docSnap.id}', '${safeDisplayName}')">تصفير</button>`
+                    ? `<button class="btn btn-sm" style="background:#fee2e2; color:#991b1b; margin-right:8px;" onclick="resetSinglePlayer('${id}', '${safeDisplayName}')">تصفير</button>`
                     : '';
+                const avgPerQ = ans > 0 ? Math.round(rawBest / ans) : 0;
 
                 html += `
                     <div class="lb-item ${isMe ? 'me' : ''}">
                         <div class="lb-name-wrap">
                             <span class="lb-rank">${rank}</span>
                             <div>
-                                <div>${escapeHtml(data.name || 'لاعب')} <span class="badge" style="font-size:0.68rem; padding:2px 7px; margin-right:4px;">المستوى ${getPlayerLevel(data.answeredCount || 0)}</span> ${isMe ? '(أنت)' : ''}</div>
-                                <div class="lb-meta">آخر جولة: ${data.lastScore || 0} | الجولات: ${data.gamesPlayed || 1} | ✅ مُجابة: ${data.answeredCount || 0} | ❌ لم يُجب: ${data.unansweredCount || 0}</div>
+                                <div>${escapeHtml(data.name || 'لاعب')} <span class="badge" style="font-size:0.68rem; padding:2px 7px; margin-right:4px;">المستوى ${getPlayerLevel(ans)}</span> ${isMe ? '(أنت)' : ''}</div>
+                                <div class="lb-meta">النقاط الفعلية: ${rawBest} | معدل/سؤال: ${avgPerQ} | ✅ مُجابة: ${ans} | ❌ لم يُجب: ${data.unansweredCount || 0}</div>
                             </div>
                         </div>
                         <div style="display:flex; align-items:center;">
-                            <div class="lb-score">${data.bestScore || 0}</div>
+                            <div class="lb-score">${fairScore}</div>
                             ${adminResetBtn}
                         </div>
                     </div>
@@ -1502,7 +1516,7 @@
 
         if (isCorrect) {
             streak++;
-            const pointsEarned = 100 + (timeLeft * 4);
+            const pointsEarned = 115 + Math.min(25, timeLeft);
             score += pointsEarned;
             updateStats();
 
