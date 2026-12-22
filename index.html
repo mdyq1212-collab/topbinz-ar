@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي الزاوية 90 - TOPBINZ AR</title>
+    <meta name="theme-color" content="#0b1120">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TOPBINZ AR">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+
+        :root {
+            --bg-gradient: radial-gradient(circle at top center, #172554 0%, #0b1120 55%, #060a13 100%);
+            --card-bg: rgba(15, 23, 42, 0.84);
+            --card-elevated: rgba(23, 37, 84, 0.58);
+            --gold: #d4af37;
+            --gold-bright: #f5d061;
+            --gold-soft: rgba(212, 175, 55, 0.16);
+            --gold-border: rgba(212, 175, 55, 0.44);
+            --ivory: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            color: var(--ivory);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 540px;
+            background: var(--card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid var(--gold-border);
+            border-radius: 26px;
+            padding: 22px;
+            box-shadow:
+                0 24px 50px rgba(0, 0, 0, 0.55),
+                0 0 28px rgba(212, 175, 55, 0.12),
+                inset 0 1px 0 rgba(245, 208, 97, 0.25);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+            gap: 8px;
+        }
+
+        .logo {
+            font-size: 1.32rem;
+            font-weight: 900;
+            color: var(--ivory);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        .logo span {
+            color: var(--gold-bright);
+            text-shadow: 0 0 12px rgba(245, 208, 97, 0.35);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .player-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: linear-gradient(135deg, rgba(23, 37, 84, 0.72), rgba(15, 23, 42, 0.88));
+            border: 1px solid var(--gold-border);
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+
+        .player-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .player-name {
+            color: var(--ivory);
+            font-size: 0.94rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .xp-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .xp-label-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            color: var(--gold-bright);
+            font-weight: 600;
+        }
+
+        .xp-track {
+            width: 100%;
+            height: 7px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.25);
+        }
+
+        .xp-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #b8860b 0%, #f5d061 100%);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+            box-shadow: 0 0 10px rgba(245, 208, 97, 0.5);
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            background: var(--card-elevated);
+            border: 1px solid rgba(212, 175, 55, 0.34);
+            border-radius: 15px;
+            padding: 10px 8px;
+            text-align: center;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .stat-value {
+            font-size: 1.28rem;
+            font-weight: 900;
+            color: var(--gold-bright);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.28);
+        }
+
+        .stat-label {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-box {
+            text-align: center;
+            padding: 12px 0;
+        }
+
+        .login-box h2 {
+            font-size: 1.38rem;
+            margin-bottom: 8px;
+            color: var(--gold-bright);
+        }
+
+        .login-box p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 18px;
+        }
+
+        .mode-btn {
+            width: 100%;
+            padding: 15px 16px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(212, 175, 55, 0.36);
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(23, 37, 84, 0.7), rgba(15, 23, 42, 0.9));
+            cursor: pointer;
+            text-align: right;
+            transition: all 0.22s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            color: var(--ivory);
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--gold-bright);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), 0 0 14px rgba(212, 175, 55, 0.22);
+        }
+
+        .mode-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--ivory);
+        }
+
+        .mode-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--gold-soft);
+            color: var(--gold-bright);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            white-space: nowrap;
+        }
+
+        .badge.daily {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fcd34d;
+            border-color: rgba(251, 191, 36, 0.5);
+        }
+
+        .badge.gold {
+            background: linear-gradient(135deg, #d4af37, #f5d061);
+            color: #0b1120;
+            border: none;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 9px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 14px;
+            border: 1px solid rgba(212, 175, 55, 0.22);
+        }
+
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #b8860b 0%, #f5d061 100%);
+            transition: width 0.2s linear, background-color 0.3s;
+        }
+
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--gold-bright);
+            margin-bottom: 10px;
+            font-weight: 700;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .question-box {
+            background: linear-gradient(180deg, rgba(23, 37, 84, 0.72) 0%, rgba(15, 23, 42, 0.94) 100%);
+            border: 1.5px solid var(--gold-border);
+            border-radius: 18px;
+            padding: 22px 16px;
+            font-size: 1.12rem;
+            font-weight: 700;
+            line-height: 1.7;
+            margin-bottom: 14px;
+            text-align: center;
+            color: var(--ivory);
+            box-shadow: inset 0 0 20px rgba(212, 175, 55, 0.08);
+        }
+
+        .hint-box {
+            font-size: 0.88rem;
+            color: #fde68a;
+            background: rgba(212, 175, 55, 0.14);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            padding: 10px 12px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            text-align: center;
+            display: none;
+            font-weight: 600;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 13px 16px;
+            border-radius: 14px;
+            border: 1.5px solid rgba(212, 175, 55, 0.35);
+            background: rgba(6, 10, 19, 0.78);
+            color: var(--ivory);
+            font-size: 1rem;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]::placeholder {
+            color: #64748b;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
+        }
+
+        .btn {
+            padding: 13px 18px;
+            border: none;
+            border-radius: 14px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-sm {
+            padding: 6px 11px;
+            font-size: 0.78rem;
+            border-radius: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #c9a227 0%, #f5d061 100%);
+            color: #0b1120;
+            box-shadow: 0 6px 16px rgba(212, 175, 55, 0.28);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-accent {
+            background: rgba(23, 37, 84, 0.92);
+            color: var(--gold-bright);
+            border: 1px solid var(--gold-border);
+        }
+
+        .btn-accent:hover {
+            background: rgba(30, 58, 138, 0.85);
+            border-color: var(--gold-bright);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--ivory);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(212, 175, 55, 0.16);
+            border-color: var(--gold-bright);
+        }
+
+        .choices-box {
+            display: none;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .choices-box.active {
+            display: grid;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .choice-btn {
+            padding: 11px 8px;
+            border: 1px solid rgba(212, 175, 55, 0.42);
+            border-radius: 12px;
+            background: rgba(23, 37, 84, 0.72);
+            color: var(--ivory);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .choice-btn:hover {
+            border-color: var(--gold-bright);
+            background: rgba(212, 175, 55, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .actions-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .feedback {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 700;
+            display: none;
+        }
+
+        .feedback.correct {
+            display: block;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            color: #6ee7b7;
+        }
+
+        .feedback.wrong {
+            display: block;
+            background: rgba(239, 68, 68, 0.18);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+        }
+
+        .result-box {
+            text-align: center;
+            padding: 18px 0;
+        }
+
+        .result-score {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--gold-bright);
+            text-shadow: 0 0 18px rgba(212, 175, 55, 0.4);
+            margin: 8px 0;
+        }
+
+        .sync-status {
+            font-size: 0.82rem;
+            color: var(--success);
+            font-weight: 700;
+            margin-bottom: 14px;
+            min-height: 20px;
+        }
+
+        .leaderboard-list {
+            max-height: 340px;
+            overflow-y: auto;
+            margin: 14px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .lb-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(23, 37, 84, 0.55);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-weight: 700;
+            color: var(--ivory);
+        }
+
+        .lb-item.me {
+            border-color: var(--gold-bright);
+            background: rgba(212, 175, 55, 0.14);
+        }
+
+        .lb-rank {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--ivory);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.88rem;
+            margin-left: 10px;
+            flex-shrink: 0;
+        }
+
+        .lb-item:nth-child(1) { border-color: #f5d061; }
+        .lb-item:nth-child(1) .lb-rank { background: linear-gradient(135deg, #d4af37, #f5d061); color: #0b1120; }
+        .lb-item:nth-child(2) .lb-rank { background: linear-gradient(135deg, #94a3b8, #e2e8f0); color: #0f172a; }
+        .lb-item:nth-child(3) .lb-rank { background: linear-gradient(135deg, #b45309, #f59e0b); color: #0f172a; }
+
+        .lb-name-wrap {
+            display: flex;
+            align-items: center;
+        }
+
+        .lb-score {
+            color: var(--gold-bright);
+            font-size: 1.08rem;
+            font-weight: 900;
+        }
+
+        .lb-meta {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <div class="logo">⚽ TOP<span>BINZ</span> AR</div>
+        <div class="header-actions">
+            <button id="adminToggleBtn" class="btn btn-secondary btn-sm" style="display: none; background:#fef3c7; color:#b45309;" onclick="openLeaderboard()">⚙️ إدارة</button>
+            <button class="btn btn-secondary btn-sm" onclick="openLeaderboard()">🏆 الصدارة</button>
+            <button class="btn btn-secondary btn-sm" onclick="goHome()">الرئيسية</button>
+        </div>
+    </div>
+
+    <div id="playerBar" class="player-bar" style="display: none;">
+        <div class="player-top-row">
+            <span class="player-name">👤 اللاعب: <span id="displayPlayerName">-</span></span>
+            <span id="playerLevelBadge" class="badge gold">المستوى 1</span>
+        </div>
+        <div class="xp-wrap">
+            <div class="xp-label-row">
+                <span id="xpProgressText">0 / 10 إجابات للمستوى التالي</span>
+                <span id="xpPercentText">0%</span>
+            </div>
+            <div class="xp-track">
+                <div class="xp-fill" id="xpFillBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="stat-value" id="scoreVal">0</div>
+            <div class="stat-label">النقاط</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="streakVal">0</div>
+            <div class="stat-label">السلسلة 🔥</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="bestVal">0</div>
+            <div class="stat-label">أفضل نتيجة</div>
+        </div>
+    </div>
+
+    <!-- شاشة تسجيل الاسم -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-box">
+            <h2>مرحباً بك في تحدي الزاوية 90 ⚽</h2>
+            <p>أدخل اسمك ليتم حفظ نقاطك وعرضها في لوحة الصدارة مع أصدقائك</p>
+            <div class="input-group">
+                <input type="text" id="playerNameInput" placeholder="اكتب اسمك هنا (مثال: محمد)" maxlength="24" autocomplete="off">
+                <button class="btn btn-primary" onclick="savePlayerName()">دخول</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- الشاشة الرئيسية -->
+    <div id="homeScreen" class="screen">
+        <p style="margin-bottom: 14px; color: var(--text-muted); font-weight: 600;">اختر طور اللعب (170 سؤالاً متدرج الصعوبة عبر 17 مستوى (10 أسئلة لكل مستوى) 👑):</p>
+        
+        <button class="mode-btn" onclick="startGame('daily')">
+            <div>
+                <div class="mode-title">تسديدة اليوم</div>
+                <div class="mode-desc">سؤال تحدي يومي يتغير كل 24 ساعة</div>
+            </div>
+            <span class="badge daily">يومي</span>
+        </button>
+
+        <button class="mode-btn" onclick="startGame('unlimited')">
+            <div>
+                <div class="mode-title" id="unlimitedModeTitle">الطور المفتوح (بلا حدود)</div>
+                <div class="mode-desc" id="unlimitedModeDesc">أسئلة متتالية محدثة بدون تكرار مع مؤقت زمني</div>
+            </div>
+            <span class="badge" id="unlimitedModeBadge">مجاني ∞</span>
+        </button>
+        <button class="mode-btn" id="restartFromZeroBtn" style="display:none; background:rgba(254,242,242,0.85);" onclick="startFreshGame()">
+            <div>
+                <div class="mode-title" style="color:#b91c1c; font-size:0.95rem;">🔄 بدء جولة جديدة من الصفر</div>
+                <div class="mode-desc">تصفير تقدم الجولة الحالية والبدء من السؤال الأول</div>
+            </div>
+        </button>
+
+        <button class="mode-btn" onclick="openLeaderboard()">
+            <div>
+                <div class="mode-title">لوحة الصدارة الحية 🏆</div>
+                <div class="mode-desc">شاهد ترتيبك ونتائج جميع أصدقائك مباشرة</div>
+            </div>
+            <span class="badge gold">مباشر</span>
+        </button>
+    </div>
+
+    <!-- شاشة اللعب -->
+    <div id="gameScreen" class="screen">
+        <div class="question-meta">
+            <span id="qCategory">الفئة: -</span>
+            <span id="qProgress">1 / 170</span>
+            <span id="timerText">50 ثانية</span>
+        </div>
+        
+        <div class="timer-bar">
+            <div class="timer-fill" id="timerFill"></div>
+        </div>
+
+        <div class="question-box" id="questionText">...</div>
+        <div class="hint-box" id="hintBox"></div>
+        <div id="choicesTimerText" style="display:none; text-align:center; font-size:0.85rem; font-weight:700; color:#b45309; background:#fef3c7; border:1px solid #fde68a; padding:6px 12px; border-radius:10px; margin-bottom:8px;"></div>
+        <div class="choices-box" id="choicesBox"></div>
+        
+        
+
+        <div class="input-group">
+            <input type="text" id="answerInput" placeholder="اكتب الإجابة هنا..." autocomplete="off">
+            <button class="btn btn-primary" onclick="checkAnswer()">تسديد</button>
+        </div>
+
+        <div class="actions-row">
+            
+            <button class="btn btn-secondary" onclick="showHint()">تلميح 💡</button>
+            <button class="btn btn-secondary" onclick="showChoices()">3 خيارات 🎯</button>
+            <button class="btn btn-secondary" onclick="skipQuestion()">تخطي ⏭ (كل 2 = -50)</button>
+            <button class="btn btn-secondary" onclick="endRoundAndSave()">إنهاء وحفظ</button>
+        </div>
+
+        <div class="feedback" id="feedbackBox"></div>
+    </div>
+
+    <!-- شاشة لوحة الصدارة -->
+    <div id="leaderboardScreen" class="screen">
+        <h3 style="text-align: center; font-size: 1.2rem; margin-bottom: 6px;">🏆 لوحة الصدارة (أعلى النقاط)</h3>
+        <p style="text-align: center; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">تتحدث النتائج تلقائياً من جميع الأجهزة</p>
+        <div id="adminControlsBar" style="display: none; justify-content: center; gap: 8px; margin-bottom: 10px;">
+            <button class="btn btn-sm" style="background: #ef4444; color: #fff;" onclick="resetAllPlayers()">🗑️ تصفير أرقام وإجابات الجميع</button>
+        </div>
+        <div id="leaderboardList" class="leaderboard-list">
+            <p style="text-align: center; color: var(--text-muted); padding: 20px;">جاري تحميل النتائج...</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn btn-accent" style="flex: 1;" onclick="loadLeaderboard()">🔄 تحديث</button>
+            <button class="btn btn-primary" style="flex: 1;" onclick="goHome()">رجوع</button>
+        </div>
+    </div>
+
+    <!-- شاشة النتيجة -->
+    <div id="resultScreen" class="screen">
+        <div class="result-box">
+            <h2 id="resultTitle">انتهت الجولة!</h2>
+            <div class="result-score" id="finalScore">0</div>
+            <div class="sync-status" id="syncStatus"></div>
+            <p id="resultMsg" style="color: var(--text-muted); margin-bottom: 20px; font-weight: 600;"></p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button class="btn btn-accent" onclick="openLeaderboard()">🏆 عرض الصدارة</button>
+                <button class="btn btn-primary" onclick="goHome()">الرئيسية</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+        getFirestore,
+        doc,
+        getDoc,
+        setDoc,
+        collection,
+        query,
+        orderBy,
+        limit,
+        getDocs,
+        serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyA9QU6bD0_DFWEcqVExhzmDg507dlT95Pc",
+        authDomain: "topbinz-ar.firebaseapp.com",
+        projectId: "topbinz-ar",
+        storageBucket: "topbinz-ar.firebasestorage.app",
+        messagingSenderId: "705022994699",
+        appId: "1:705022994699:web:1491477053e5ce1e48da0e",
+        measurementId: "G-3SS6D07MKK"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const QUESTIONS = [
+        // --- أسئلة محدثة حتى نهاية 2026 ---
+        { category: "كأس العالم", question: "من هو الهداف التاريخي لبطولة كأس العالم بعد تحطيمه رقم ميروسلاف كلوزه (16 هدفاً) في مونديال 2026؟", answers: ["مبابي", "كيليان", "كيليان مبابي", "mbappe", "kylian"], hint: "مهاجم فرنسي سجل في نهائيات 2018 و2022 وتألق في 2026." },
+        { category: "كأس العالم", question: "أي ثلاث دول استضافت معاً بطولة كأس العالم 2026؟", answers: ["أمريكا وكندا والمكسيك", "امريكا كندا المكسيك", "الولايات المتحدة وكندا والمكسيك", "usa canada mexico"], hint: "ثلاث دول في قارة أمريكا الشمالية." },
+        { category: "كأس العالم", question: "كم عدد المنتخبات المشاركة في بطولة كأس العالم 2026 بعد النظام الجديد؟", answers: ["48", "٤٨", "48 منتخب", "ثمانية واربعون"], hint: "زادت من 32 منتخباً إلى هذا الرقم." },
+        { category: "مسيرة لاعب", question: "لاعب أرجنتيني لعب لبرشلونة، باريس سان جيرمان، وإنتر ميامي. من هو؟", answers: ["ميسي", "ليونيل", "ليونيل ميسي", "messi", "lionel"], hint: "فاز بكأس العالم 2022 والكرة الذهبية 8 مرات." },
+        { category: "دوري أبطال أوروبا", question: "من هو النادي الأكثر تتويجاً بلقب دوري أبطال أوروبا؟", answers: ["ريال مدريد", "ريال", "مدريد", "real madrid", "real"], hint: "نادٍ إسباني يرتدي اللون الأبيض." },
+        { category: "تخمين لاعب", question: "مهاجم إنجليزي لعب لتوتنهام ثم انتقل إلى بايرن ميونخ عام 2023. من هو؟", answers: ["هاري كين", "هاري", "كين", "harry kane", "harry", "kane"], hint: "قائد المنتخب الإنجليزي." },
+        { category: "كأس العالم", question: "أي منتخب فاز بأول نسخة من بطولة كأس العالم عام 1930؟", answers: ["الأوروغواي", "اوروغواي", "الاوروغواي", "uruguay"], hint: "منتخب من أمريكا الجنوبية واستضاف البطولة." },
+        { category: "مسيرة لاعب", question: "لاعب وسط كرواتي لعب لتوتنهام ثم ريال مدريد وفاز بالكرة الذهبية 2018. من هو؟", answers: ["مودريتش", "لوكا", "لوكا مودريتش", "modric", "luka"], hint: "يرتدي القميص رقم 10 في منتخب كرواتيا." },
+        { category: "الدوري الإسباني", question: "ما هو النادي الذي يُلقب بـ (البلوغرانا)؟", answers: ["برشلونة", "برشلونه", "بارسا", "barcelona", "barca"], hint: "يلعب في ملعب كامب نو." },
+        { category: "تخمين لاعب", question: "مهاجم برتغالي لعب لسبورتينغ لشبونة، مانشستر يونايتد، ريال مدريد، ويوفنتوس. من هو؟", answers: ["كريستيانو رونالدو", "كريستيانو", "رونالدو", "cristiano", "ronaldo"], hint: "أكثر من سجل أهدافاً في تاريخ كرة القدم." },
+        { category: "دوري أبطال أوروبا", question: "من هو المدرب الذي فاز بدوري أبطال أوروبا مع برشلونة وبايرن ميونخ ومانشستر سيتي؟", answers: ["غوارديولا", "جوارديولا", "بيب", "بيب غوارديولا", "guardiola", "pep"], hint: "يُعتبر رائد أسلوب التيكي تاكا." },
+        { category: "الدوري الإنجليزي", question: "ما هو النادي الإنجليزي الذي يُلقب بـ (الريدز)؟", answers: ["ليفربول", "ليفر", "liverpool"], hint: "ملعبه أنفيلد." },
+        { category: "كأس العالم", question: "أي منتخب فاز بكأس العالم 2014 في البرازيل؟", answers: ["ألمانيا", "المانيا", "germany"], hint: "فاز على الأرجنتين في النهائي بهدف غوتزه." },
+        { category: "مسيرة لاعب", question: "جناح مصري لعب لتشيلسي، فيورنتينا، روما، ثم ليفربول. من هو؟", answers: ["محمد صلاح", "صلاح", "محمد", "salah", "mohamed"], hint: "يُلقب بالملك المصري." },
+        { category: "تخمين لاعب", question: "حارس مرمى ألماني اشتهر بلقب (الحارس القشاش) ويلعب لبايرن ميونخ. من هو؟", answers: ["نوير", "مانويل", "مانويل نوير", "neuer", "manuel"], hint: "فاز بكأس العالم 2014." },
+        { category: "الدوري الإيطالي", question: "ما هو النادي الإيطالي الأكثر تتويجاً بلقب الدوري الإيطالي (الكالتشيو)؟", answers: ["يوفنتوس", "اليوفي", "يوفي", "juventus", "juve"], hint: "يُلقب بالسيدة العجوز." },
+        { category: "دوري أبطال أوروبا", question: "من هو النادي الإيطالي الأكثر تتويجاً بدوري أبطال أوروبا (7 مرات)؟", answers: ["ميلان", "اي سي ميلان", "ac milan", "milan"], hint: "ألوانه الأحمر والأسود." },
+        { category: "مسيرة لاعب", question: "مهاجم فرنسي لعب لموناكو وباريس سان جيرمان ثم انتقل إلى ريال مدريد في 2024. من هو؟", answers: ["مبابي", "كيليان", "كيليان مبابي", "mbappe", "kylian"], hint: "فاز بكأس العالم 2018 بعمر 19 عاماً." },
+        { category: "الدوري الإسباني", question: "ما هو النادي الذي يدربه دييغو سيميوني منذ عام 2011؟", answers: ["أتلتيكو مدريد", "اتلتيكو", "أتلتيكو", "atletico", "atletico madrid"], hint: "يُلقب بالروخي بلانكوس." },
+        { category: "تخمين لاعب", question: "مهاجم نرويجي لعب لسالزبورغ، بوروسيا دورتموند، ثم مانشستر سيتي. من هو؟", answers: ["هالاند", "ايرلينغ", "ايرلينغ هالاند", "haaland"], hint: "هداف الدوري الإنجليزي القياسي." },
+        { category: "مسيرة لاعب", question: "مدافع هولندي لعب لساوثهامبتون ثم انتقل إلى ليفربول وحقق دوري الأبطال 2019. من هو؟", answers: ["فان دايك", "فيرجيل", "دايك", "van dijk", "virgil"], hint: "قائد منتخب هولندا وليفربول." },
+        { category: "الدوري الإنجليزي", question: "أي نادي يُلقب بـ (المدفعجية)؟", answers: ["أرسنال", "ارسنال", "arsenal"], hint: "ملعبه ملعب الإمارات في لندن." },
+        { category: "تخمين لاعب", question: "لاعب وسط بلجيكي اشتهر بتمريراته الحاسمة مع مانشستر سيتي. من هو؟", answers: ["دي بروين", "كيفن", "بروين", "de bruyne", "kevin"], hint: "لعب سابقاً في تشيلسي وفولفسبورغ." },
+        { category: "كأس العالم", question: "في أي عام فازت فرنسا بكأس العالم لأول مرة؟", answers: ["1998", "١٩٩٨"], hint: "أقيمت البطولة على أرض فرنسا وقادها زيدان." },
+        { category: "الدوري الإيطالي", question: "ما هو النادي الذي يلعب في نفس ملعب ميلان (سان سيرو / جوزيبي مياتزا)؟", answers: ["انتر", "إنتر", "إنتر ميلان", "انتر ميلان", "inter", "inter milan"], hint: "ألوانه الأزرق والأسود." },
+        { category: "مسيرة لاعب", question: "مهاجم أوروغواياني لعب لأياكس، ليفربول، برشلونة، وأتلتيكو مدريد. من هو؟", answers: ["سواريز", "لويس", "لويس سواريز", "suarez", "luis"], hint: "يُلقب بـ (البيستوليرو)." },
+        { category: "دوري أبطال أوروبا", question: "من هو أول نادٍ إنجليزي فاز بلقب دوري أبطال أوروبا (كأس أوروبا) عام 1968؟", answers: ["يونايتد", "مان يونايتد", "مانشستر يونايتد", "united", "man united"], hint: "يُلقب بالشياطين الحمر." },
+        { category: "تخمين لاعب", question: "أسطورة برازيلية يُلقب بـ (الظاهرة) وفاز بكأس العالم 1994 و2002. من هو؟", answers: ["رونالدو", "الظاهرة", "نازاريو", "ronaldo", "nazario"], hint: "لعب لبرشلونة وإنتر وريال مدريد وميلان." },
+        { category: "الدوري الألماني", question: "ما هو النادي الأكثر تتويجاً بلقب الدوري الألماني (البوندسليغا)؟", answers: ["بايرن", "بايرن ميونخ", "bayern", "bayern munich"], hint: "يُلقب بالعملاق البافاري." },
+        { category: "مسيرة لاعب", question: "لاعب وسط إسباني سجل هدف الفوز لمنتخب بلاده في نهائي كأس العالم 2010. من هو؟", answers: ["إنييستا", "انييستا", "أندريس", "iniesta", "andres"], hint: "أحد أعظم لاعبي وسط برشلونة." },
+        { category: "كأس العالم", question: "كم مرة فاز منتخب البرازيل ببطولة كأس العالم؟", answers: ["5", "٥", "خمس", "خمسه", "خمسة", "خمس مرات"], hint: "هو الأكثر تتويجاً في التاريخ." },
+        { category: "تخمين لاعب", question: "مهاجم بولندي لعب لدورتموند وبايرن ميونخ ثم انتقل إلى برشلونة. من هو؟", answers: ["ليفاندوفسكي", "روبرت", "ليفا", "lewandowski", "lewa"], hint: "فاز بجائزة الأفضل (The Best) عامي 2020 و2021." },
+        { category: "مسيرة لاعب", question: "نجم برازيلي لعب لسانتوس، برشلونة، وباريس سان جيرمان ثم الهلال. من هو؟", answers: ["نيمار", "neymar", "نيمار جونيور"], hint: "الهداف التاريخي لمنتخب البرازيل." },
+        { category: "تخمين لاعب", question: "مهاجم فرنسي فاز بالكرة الذهبية 2022 ولعب لليون وريال مدريد. من هو؟", answers: ["بنزيما", "كريم", "كريم بنزيما", "benzema", "karim"], hint: "انتقل لاحقاً إلى الاتحاد السعودي." },
+        { category: "دوري أبطال أوروبا", question: "من هو المدرب الإيطالي الأكثر تتويجاً بلقب دوري أبطال أوروبا؟", answers: ["أنشيلوتي", "انشيلوتي", "كارلو", "ancelotti"], hint: "درب ميلان وريال مدريد وتشيلسي وبايرن ميونخ." },
+        { category: "الدوري الإسباني", question: "ما هو اسم ملعب نادي ريال مدريد؟", answers: ["برنابيو", "سانتياغو برنابيو", "bernabeu"], hint: "يقع في العاصمة الإسبانية مدريد." },
+        { category: "الدوري الإسباني", question: "ما هو اسم ملعب نادي برشلونة؟", answers: ["كامب نو", "الكامب نو", "camp nou"], hint: "أكبر ملعب في أوروبا من حيث السعة." },
+        { category: "الدوري الإنجليزي", question: "ما هو النادي الإنجليزي الذي يُلقب بـ (البلوز)؟", answers: ["تشيلسي", "chelsea"], hint: "يلعب في ملعب ستامفورد بريدج." },
+        { category: "الدوري الإنجليزي", question: "ما هو النادي الذي حقق الدوري الإنجليزي موسم 2003-2004 بدون أي خسارة؟", answers: ["أرسنال", "ارسنال", "arsenal"], hint: "عُرف بجيل (اللا هزيمة) بقيادة فينغر." },
+        { category: "تخمين لاعب", question: "مدافع إسباني أسطوري لعب لإشبيلية وريال مدريد وباريس سان جيرمان. من هو؟", answers: ["راموس", "سيرجيو", "سيرجيو راموس", "ramos", "sergio"], hint: "سجل هدف الدقيقة 92:48 في نهائي 2014." },
+        { category: "مسيرة لاعب", question: "لاعب وسط إسباني لعب لبرشلونة ودرب النادي لاحقاً، ويُعتبر من أعظم صناع اللعب. من هو؟", answers: ["تشافي", "تشافي هيرنانديز", "xavi"], hint: "كوّن ثنائياً تاريخياً مع إنييستا." },
+        { category: "كأس العالم", question: "أي منتخب فاز بكأس العالم 2006 في ألمانيا؟", answers: ["إيطاليا", "ايطاليا", "italy"], hint: "فاز على فرنسا بركلات الترجيح." },
+        { category: "كأس العالم", question: "أي منتخب فاز بكأس العالم 2010 في جنوب أفريقيا؟", answers: ["إسبانيا", "اسبانيا", "spain"], hint: "فاز على هولندا في النهائي 1-0." },
+        { category: "كأس العالم", question: "أي منتخب فاز بكأس العالم 2018 في روسيا؟", answers: ["فرنسا", "france"], hint: "فاز على كرواتيا 4-2 في النهائي." },
+        { category: "كأس العالم", question: "أي دولة استضافت كأس العالم 2022؟", answers: ["قطر", "qatar"], hint: "أول دولة عربية تستضيف البطولة." },
+        { category: "تخمين لاعب", question: "حارس مرمى إيطالي أسطوري لعب لبارما ويوفنتوس وباريس سان جيرمان. من هو؟", answers: ["بوفون", "جانلويجي", "buffon"], hint: "فاز بكأس العالم 2006." },
+        { category: "تخمين لاعب", question: "حارس مرمى إسباني لُقب بـ (القديس) ولعب لريال مدريد وبورتو. من هو؟", answers: ["كاسياس", "إيكر", "ايكر", "casillas"], hint: "قاد إسبانيا للفوز بكأس العالم 2010." },
+        { category: "مسيرة لاعب", question: "جناح ويلزي لعب لتوتنهام وريال مدريد وسجل مقصية شهيرة في نهائي أبطال 2018. من هو؟", answers: ["بيل", "غاريث بيل", "غاريث", "bale"], hint: "يُحب رياضة الغولف." },
+        { category: "تخمين لاعب", question: "لاعب وسط إنجليزي شاب انتقل من بوروسيا دورتموند إلى ريال مدريد عام 2023. من هو؟", answers: ["بيلينغهام", "جود", "جود بيلينغهام", "bellingham", "jude"], hint: "يرتدي القميص رقم 5 في ريال مدريد." },
+        { category: "تخمين لاعب", question: "لاعب وسط إسباني فاز بجائزة الكرة الذهبية لعام 2024 مع مانشستر سيتي. من هو؟", answers: ["رودري", "rodri"], hint: "فاز مع إسبانيا بيورو 2024." },
+        { category: "تخمين لاعب", question: "موهبة إسبانية شابة من برشلونة تألق في يورو 2024 بعمر 16 عاماً. من هو؟", answers: ["لامين يامال", "يامال", "لامين", "yamal", "lamine"], hint: "أصغر لاعب يسجل في تاريخ اليورو." },
+        { category: "تخمين لاعب", question: "جناح برازيلي يلعب لريال مدريد وسجل هدف الفوز في نهائي أبطال أوروبا 2022 و2024. من هو؟", answers: ["فينيسيوس", "فيني", "فينيسيوس جونيور", "vinicius", "vini"], hint: "يرتدي القميص رقم 7 في ريال مدريد." },
+        { category: "الدوري الإنجليزي", question: "ما هو النادي الذي حقق معجزة الفوز بالدوري الإنجليزي موسم 2015-2016؟", answers: ["ليستر", "ليستر سيتي", "leicester"], hint: "لعب له رياض محرز وفاردي." },
+        { category: "تخمين لاعب", question: "أسطورة أرجنتينية سجل هدف (يد الله) في كأس العالم 1986. من هو؟", answers: ["مارادونا", "دييغو", "دييغو مارادونا", "maradona"], hint: "أعظم من ارتدى قميص نابولي." },
+        { category: "تخمين لاعب", question: "أسطورة برازيلية هو اللاعب الوحيد الذي فاز بكأس العالم 3 مرات. من هو؟", answers: ["بيليه", "pele"], hint: "لعب معظم مسيرته في سانتوس." },
+        { category: "مسيرة لاعب", question: "مهاجم سويدي لعب لأياكس، يوفنتوس، إنتر، برشلونة، ميلان، وباريس. من هو؟", answers: ["إبراهيموفيتش", "زلاتان", "ابراهيموفيتش", "ibrahimovic", "zlatan"], hint: "يُلقب بالسلطان." },
+        { category: "تخمين لاعب", question: "مدرب فرنسي فاز بدوري الأبطال 3 مرات متتالية مع ريال مدريد كمدرب. من هو؟", answers: ["زيدان", "زين الدين", "زين الدين زيدان", "zidane"], hint: "سجل هدفين في نهائي كأس العالم 1998." },
+        { category: "مسيرة لاعب", question: "جناح هولندي اشتهر بالدخول للعمق والتسديد بالقدم اليسرى مع بايرن ميونخ. من هو؟", answers: ["روبن", "آريين روبن", "robben"], hint: "سجل هدف الفوز في نهائي أبطال 2013." },
+        { category: "تخمين لاعب", question: "أسطورة برازيلية اشتهر بمهاراته الاستعراضية وابتسامته ولعب لبرشلونة وميلان. من هو؟", answers: ["رونالدينيو", "ronaldinho"], hint: "فاز بالكرة الذهبية عام 2005." },
+        { category: "دوري أبطال أوروبا", question: "من هو النادي الهولندي الذي يُعد أكثر أندية هولندا تتويجاً بدوري الأبطال (4 مرات)؟", answers: ["أياكس", "اياكس", "ajax"], hint: "نادي يوهان كرويف." },
+        { category: "الدوري الفرنسي", question: "ما هو النادي الفرنسي الوحيد الذي فاز بلقب دوري أبطال أوروبا عام 1993؟", answers: ["مارسيليا", "أولمبيك مارسيليا", "marseille"], hint: "فاز على ميلان في النهائي." },
+        { category: "الدوري الألماني", question: "ما هو النادي الألماني الذي حقق البوندسليغا موسم 2023-2024 بدون أي خسارة؟", answers: ["ليفركوزن", "باير ليفركوزن", "leverkusen"], hint: "دربه تشابي ألونسو." },
+        { category: "تخمين لاعب", question: "لاعب وسط ألماني اعتزل في 2024 بعد فوزه بدوري الأبطال مع بايرن وريال مدريد. من هو؟", answers: ["كروس", "توني", "توني كروس", "kroos", "toni"], hint: "اشتهر بدقة تمريراته الطويلة." },
+        { category: "مسيرة لاعب", question: "مهاجم إيفواري أسطوري لعب لتشيلسي وسجل هدف التعادل في نهائي أبطال 2012. من هو؟", answers: ["دروغبا", "ديدييه", "ديدييه دروغبا", "drogba"], hint: "يُلقب بالفيل الإيفواري." },
+        { category: "تخمين لاعب", question: "لاعب وسط فرنسي فاز بكأس العالم 2018 واشتهر بلياقته العالية مع تشيلسي وليستر. من هو؟", answers: ["كانتي", "نغولو كانتي", "kante"], hint: "انتقل إلى نادي الاتحاد السعودي." },
+        { category: "كأس أمم أوروبا", question: "ما هو المنتخب الأكثر تتويجاً بلقب بطولة اليورو (4 مرات)؟", answers: ["إسبانيا", "اسبانيا", "spain"], hint: "فاز بنسخة 2024 لينفرد بالرقم القياسي." },
+        { category: "تخمين لاعب", question: "مهاجم إنجليزي يُعد الهداف التاريخي لمانشستر يونايتد. من هو؟", answers: ["روني", "واين", "واين روني", "rooney"], hint: "سجل مقصية شهيرة ضد مانشستر سيتي." },
+        { category: "تخمين لاعب", question: "مهاجم فرنسي أسطوري يُعد الهداف التاريخي لنادي أرسنال. من هو؟", answers: ["هنري", "تييري", "تييري هنري", "henry", "thierry"], hint: "فاز بدوري الأبطال مع برشلونة 2009." },
+        { category: "تخمين لاعب", question: "أسطورة إيطالية لعب طوال مسيرته لنادي روما فقط. من هو؟", answers: ["توتي", "فرانشيسكو توتي", "totti"], hint: "يُلقب بملك روما." },
+        { category: "تخمين لاعب", question: "مدافع إيطالي أسطوري لعب طوال مسيرته لميلان وفاز بدوري الأبطال 5 مرات. من هو؟", answers: ["مالديني", "باولو", "باولو مالديني", "maldini"], hint: "كان يرتدي القميص رقم 3." },
+        { category: "تخمين لاعب", question: "لاعب وسط إنجليزي أسطوري قضى معظم مسيرته قائداً لنادي ليفربول. من هو؟", answers: ["جيرارد", "ستيفن", "ستيفن جيرارد", "gerrard"], hint: "بطل معجزة إسطنبول 2005." },
+        { category: "تخمين لاعب", question: "لاعب وسط إنجليزي يُعد الهداف التاريخي لنادي تشيلسي. من هو؟", answers: ["لامبارد", "فرانك", "فرانك لامبارد", "lampard"], hint: "كان يرتدي القميص رقم 8." },
+        { category: "مسيرة لاعب", question: "جناح جزائري لعب لليستر سيتي ثم مانشستر سيتي ثم الأهلي السعودي. من هو؟", answers: ["محرز", "رياض", "رياض محرز", "mahrez"], hint: "فاز بأفضل لاعب في الدوري الإنجليزي 2016." },
+        { category: "تخمين لاعب", question: "ظهير أيمن مغربي لعب لريال مدريد، دورتموند، إنتر، ثم باريس سان جيرمان. من هو؟", answers: ["حكيمي", "أشرف", "أشرف حكيمي", "hakimi"], hint: "أحد نجوم منتخب المغرب في مونديال 2022." },
+        { category: "مسيرة لاعب", question: "حارس مرمى مغربي تألق في كأس العالم 2022 ولعب لإشبيلية ثم الهلال السعودي. من هو؟", answers: ["بونو", "ياسين", "ياسين بونو", "bono", "bounou"], hint: "فاز بجائزة زامورا في الدوري الإسباني." },
+        { category: "الدوري الإنجليزي", question: "من هو النادي الإنجليزي الذي يُلقب بـ (السبيرز)؟", answers: ["توتنهام", "tottenham", "spurs"], hint: "يقع في شمال لندن." },
+        { category: "الدوري الإسباني", question: "ما هو النادي الإسباني الأكثر تتويجاً بلقب الدوري الأوروبي؟", answers: ["إشبيلية", "اشبيلية", "sevilla"], hint: "فاز بالبطولة 7 مرات." },
+        { category: "كأس العالم للأندية", question: "من هو أول نادٍ إسباني يجمع السداسية التاريخية عام 2009؟", answers: ["برشلونة", "برشلونه", "barcelona"], hint: "كان تحت قيادة بيب غوارديولا." },
+        { category: "تخمين لاعب", question: "مهاجم أرجنتيني يُعد الهداف التاريخي لنادي مانشستر سيتي. من هو؟", answers: ["أغويرو", "اغويرو", "سيرجيو", "سيرجيو أغويرو", "aguero"], hint: "سجل هدف الدقيقة 93:20 الشهير." },
+        { category: "تخمين لاعب", question: "لاعب وسط برتغالي يلعب كقائد لنادي مانشستر يونايتد. من هو؟", answers: ["برونو", "فيرنانديز", "برونو فيرنانديز", "bruno"], hint: "انضم من سبورتينغ لشبونة." },
+        { category: "تخمين لاعب", question: "مهاجم كوري جنوبي يُعد أحد أساطير نادي توتنهام. من هو؟", answers: ["سون", "هيونغ مين سون", "son"], hint: "فاز بالحذاء الذهبي الإنجليزي 2022." },
+        { category: "مسيرة لاعب", question: "جناح بلجيكي تألق مع تشيلسي ثم انتقل إلى ريال مدريد واعتزل مبكراً. من هو؟", answers: ["هازارد", "إيدين", "إيدين هازارد", "hazard"], hint: "أحد أغلى صفقات ريال مدريد." },
+        { category: "تخمين لاعب", question: "لاعب وسط إيطالي أُطلق عليه لقب (المهندس) ولعب لميلان ويوفنتوس. من هو؟", answers: ["بيرلو", "أندريا", "أندريا بيرلو", "pirlo"], hint: "اشتهر بركلاته الحرة الدقيقة." },
+        { category: "تخمين لاعب", question: "لاعب وسط برازيلي فاز بالكرة الذهبية 2007 مع نادي ميلان. من هو؟", answers: ["كاكا", "kaka"], hint: "انتقل لاحقاً إلى ريال مدريد." },
+        { category: "تخمين لاعب", question: "مهاجم أوكراني فاز بالكرة الذهبية 2004 مع نادي ميلان. من هو؟", answers: ["شيفتشينكو", "أندريه", "أندريه شيفتشينكو", "shevchenko"], hint: "انتقل لاحقاً إلى تشيلسي." },
+        { category: "تخمين لاعب", question: "مهاجم فرنسي لعب لأتلتيكو مدريد وبرشلونة، يُلقب بـ (الأمير الصغير). من هو؟", answers: ["غريزمان", "أنطوان", "أنطوان غريزمان", "griezmann"], hint: "فاز بكأس العالم 2018 مع فرنسا." },
+        { category: "تخمين لاعب", question: "حارس مرمى بلجيكي عملاق لعب لتشيلسي وأتلتيكو وريال مدريد. من هو؟", answers: ["كورتوا", "تيبو", "تيبو كورتوا", "courtois"], hint: "رجل مباراة نهائي أبطال أوروبا 2022." },
+        { category: "تخمين لاعب", question: "حارس مرمى برازيلي يلعب لنادي ليفربول وسجل هدفاً برأسه ضد وست بروميتش. من هو؟", answers: ["أليسون", "اليسون", "بيكر", "أليسون بيكر", "alisson"], hint: "لعب سابقاً لروما." },
+        { category: "قوانين كرة القدم", question: "كم عدد لاعبي كل فريق داخل أرضية الملعب في كرة القدم؟", answers: ["11", "١١", "أحد عشر", "احد عشر", "11 لاعب"], hint: "10 لاعبين وحارس مرمى." },
+        { category: "قوانين كرة القدم", question: "كم مدة الشوط الواحد في مباراة كرة القدم الرسمية (بدون وقت بدل ضائع)؟", answers: ["45", "٤٥", "45 دقيقة", "45 دقيقه"], hint: "المباراة كاملة 90 دقيقة." },
+        { category: "تخمين لاعب", question: "مهاجم نيجيري قاد نابولي للفوز بالدوري الإيطالي 2023 وكان هداف الدوري. من هو؟", answers: ["أوسيمين", "اوسيمين", "فيكتور", "فيكتور أوسيمين", "osimhen"], hint: "يرتدي قناعاً واقياً للوجه." },
+        { category: "تخمين لاعب", question: "جناح جورجي تألق مع نابولي وقاده للفوز بالكالتشيو 2023. من هو؟", answers: ["كفاراتسخيليا", "كفارا", "kvaratskhelia"], hint: "يُلقب بـ (كفارادونا)." },
+        { category: "تخمين لاعب", question: "لاعب وسط إنجليزي شاب يتألق مع تشيلسي واشتهر باحتفالية البرد. من هو؟", answers: ["بالمر", "كول بالمر", "كول", "palmer"], hint: "انضم من مانشستر سيتي." },
+        { category: "تخمين لاعب", question: "لاعب وسط إسباني شاب يلعب في برشلونة وفاز بجائزة الفتى الذهبي 2021. من هو؟", answers: ["بيدري", "pedri"], hint: "قادم من جزر الكناري." },
+        { category: "تخمين لاعب", question: "لاعب وسط إسباني شاب في برشلونة فاز بجائزة الفتى الذهبي 2022. من هو؟", answers: ["غافي", "جافي", "gavi"], hint: "معروف بروحه القتالية العالية." },
+        { category: "الدوري الإنجليزي", question: "ما هو النادي الإنجليزي الذي يُلقب بـ (السكاي بلوز / السيتيزنز)؟", answers: ["سيتي", "ستي", "السيتي", "مان سيتي", "مانشستر سيتي", "man city", "city"], hint: "ملعبه الاتحاد." },
+        { category: "الدوري الإيطالي", question: "ما هو النادي الذي يرتدي قميصاً سماوياً ويلعب في ملعب دييغو مارادونا؟", answers: ["نابولي", "napoli"], hint: "نادي جنوب إيطاليا." },
+        { category: "تخمين لاعب", question: "مهاجم أرجنتيني يُعد قائد وهداف نادي إنتر ميلان. من هو؟", answers: ["لاوتارو", "مارتينيز", "لاوتارو مارتينيز", "lautaro"], hint: "فاز بكأس العالم 2022 وكوبا أمريكا 2024." },
+        { category: "الدوري الإنجليزي", question: "ما هو النادي الإنجليزي الذي حقق دوري أبطال أوروبا مرتين بقيادة براين كلوف؟", answers: ["نوتنغهام", "فورست", "نوتنغهام فورست", "forest"], hint: "فاز بها عامي 1979 و1980." },
+        { category: "كأس أمم أفريقيا", question: "ما هو المنتخب الأكثر تتويجاً بكأس أمم أفريقيا (7 مرات)؟", answers: ["مصر", "egypt"], hint: "يُلقب بالفراعنة." },
+        { category: "كأس آسيا", question: "ما هو المنتخب الأكثر تتويجاً ببطولة كأس آسيا (4 مرات)؟", answers: ["اليابان", "japan"], hint: "يُلقب بـ (الساموراي)." },
+        { category: "كوبا أمريكا", question: "ما هو المنتخب الأكثر تتويجاً ببطولة كوبا أمريكا؟", answers: ["الأرجنتين", "الارجنتين", "argentina"], hint: "انفرد باللقب الـ 16 في عام 2024." },
+
+        // --- أسئلة إضافية عالية الصعوبة ---
+        { category: "تحدي الصعوبة القصوى 🔥", question: "من هو اللاعب الوحيد الذي فاز بدوري أبطال أوروبا مع 3 أندية مختلفة (أياكس، ريال مدريد، ميلان)؟", answers: ["سيدورف", "كلارنس سيدورف", "seedorf"], hint: "لاعب وسط هولندي أسطوري." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "ما هو النادي الألماني الذي فاز بدوري أبطال أوروبا عام 1983 على حساب يوفنتوس؟", answers: ["هامبورغ", "hamburg"], hint: "نادٍ عريق من شمال ألمانيا." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "من هو المدرب الوحيد الذي حقق الدوري الإنجليزي، الإسباني، والإيطالي؟", answers: ["مورينيو", "جوزيه مورينيو", "جوزيه", "mourinho"], hint: "يُلقب بـ (السبيشال وان)." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "أي منتخب فاز بكأس الأمم الأوروبية (اليورو) عام 1992 رغم أنه لم يتأهل عبر التصفيات وشارك بديلاً؟", answers: ["الدنمارك", "دنمارك", "denmark"], hint: "فاز على ألمانيا 2-0 في النهائي." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "من هو اللاعب الذي سجل أسرع هاتريك في تاريخ الدوري الإنجليزي الممتاز (خلال دقيقتين و56 ثانية)؟", answers: ["ماني", "ساديو ماني", "ساديو", "mane"], hint: "سجله مع ساوثهامبتون ضد أستون فيلا عام 2015." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "في أي عام أقيمت أول نسخة من بطولة دوري أبطال أوروبا بمسماها القديم (كأس أوروبا)؟", answers: ["1955", "١٩٥٥"], hint: "في منتصف الخمسينيات." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "من هو الحارس الوحيد الذي فاز بجائزة الكرة الذهبية (Ballon d'Or) عام 1963؟", answers: ["ياشين", "ليف ياشين", "yashin"], hint: "يُلقب بالعنكبوت الأسود." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "ما هو النادي الصربي (اليوغوسلافي سابقاً) الذي فاز بدوري أبطال أوروبا عام 1991؟", answers: ["النجم الأحمر", "النجم الاحمر", "ريد ستار", "red star"], hint: "من مدينة بلغراد." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "من هو الهداف التاريخي لبطولة دوري أبطال أوروبا في موسم واحد (17 هدفاً)؟", answers: ["رونالدو", "كريستيانو", "كريستيانو رونالدو", "ronaldo"], hint: "سجلها مع ريال مدريد موسم 2013-2014." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "أي منتخب يُعد أول منتخب أفريقي يصل إلى ربع نهائي كأس العالم عام 1990؟", answers: ["الكاميرون", "كاميرون", "cameroon"], hint: "قادهم النجم روجيه ميلا." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "من هو اللاعب الفرنسي الذي سجل هدفاً في نهائي كأس العالم 1998 ثم فاز بها كمدرب عام 2018؟", answers: ["ديشان", "ديدييه ديشان", "deschamps"], hint: "كان قائد المنتخب الفرنسي." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "ما هو النادي الإسباني الوحيد من خارج ريال مدريد وبرشلونة وأتلتيكو الذي فاز بكأس المعارض/الدوري الأوروبي 7 مرات؟", answers: ["إشبيلية", "اشبيلية", "sevilla"], hint: "متخصص في هذه البطولة." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "من هو المدرب الذي قاد بورتو للفوز بدوري أبطال أوروبا عام 2004 ضد موناكو؟", answers: ["مورينيو", "جوزيه مورينيو", "mourinho"], hint: "انتقل بعد ذلك لتدريب تشيلسي." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "كم عدد الأهداف التي سجلها ليونيل ميسي في سنة ميلادية واحدة (2012) محققاً رقماً قياسياً؟", answers: ["91", "٩١", "91 هدف"], hint: "حطم رقم غيرد مولر (85 هدفاً)." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "من هو اللاعب الذي سجل هدف الفوز لبايرن ميونخ في نهائي دوري أبطال أوروبا 2020 ضد باريس؟", answers: ["كومان", "كينغسلي كومان", "coman"], hint: "لاعب فرنسي من ناشئي باريس سان جيرمان نفسه." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "ما هو النادي الوحيد في تاريخ كرة القدم الإنجليزية الذي فاز بالدوري الممتاز (البريميرليغ) والكأس وكأس الرابطة في موسم واحد (الثلاثية المحلية)؟", answers: ["سيتي", "ستي", "مانشستر سيتي", "man city"], hint: "حققها بيب غوارديولا عام 2019." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "من هو اللاعب الهولندي الذي سجل هدفاً أكروباتياً طائراً (أفضل هدف في المونديال) برأسه في مرمى إسبانيا 2014؟", answers: ["فان بيرسي", "روبين فان بيرسي", "بيرسي", "van persie"], hint: "كان يلعب لمانشستر يونايتد حينها." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "أي نادي ألماني فاز بدوري أبطال أوروبا عام 1997 بعد تغلبه على يوفنتوس 3-1؟", answers: ["دورتموند", "بوروسيا دورتموند", "dortmund"], hint: "يلعب في ملعب سيغنال إيدونا بارك." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "من هو اللاعب الذي فاز بالكرة الذهبية عام 1995 كأول لاعب أفريقي يحققها في التاريخ؟", answers: ["ويا", "جورج ويا", "weah"], hint: "مهاجم ليبيري لعب لميلان وأصبح رئيساً لبلاده لاحقاً." },
+        { category: "تحدي الصعوبة القصوى 🔥", question: "من هو المدرب الذي حقق لقب الدوري الإنجليزي مع نادي بلاكبيرن روفرز موسم 1994-1995؟", answers: ["دالغليش", "كيني دالغليش", "dalglish"], hint: "أسطورة نادي ليفربول." },
+        // --- دفعة إضافية: تحدي الأساطير والخبراء (صعوبة قصوى جداً) ---
+        { category: "تحدي الخبراء 💀", question: "من هو النادي الوحيد في تاريخ دوري أبطال أوروبا الذي خسر النهائي 3 مرات متتالية أو أكثر؟ (النادي الإيطالي الأكثر خسارة للنهائيات برصيد 7 مرات)", answers: ["يوفنتوس", "اليوفي", "يوفي", "juventus", "juve"], hint: "فاز باللقب مرتين فقط وخسر 7 نهائيات." },
+        { category: "تحدي الخبراء 💀", question: "من هو اللاعب الوحيد في التاريخ الذي فاز بدوري أبطال أوروبا مع ناديين مختلفين في موسمين متتاليين (1998 مع ريال مدريد و1999؟ لا، 2009 مع برشلونة و2010 مع إنتر)؟", answers: ["إيتو", "ايتو", "صامويل إيتو", "صامويل", "eto'o", "etoo"], hint: "مهاجم كاميروني أسطوري حقق الثلاثية في الموسمين." },
+        { category: "تحدي الخبراء 💀", question: "من هو المدرب الذي حقق لقب دوري أبطال أوروبا مرتين متتاليتين مع نوتنغهام فورست (1979 و1980)؟", answers: ["كلوف", "براين كلوف", "براين", "clough", "brian clough"], hint: "أحد أعظم المدربين الإنجليز في التاريخ." },
+        { category: "تحدي الخبراء 💀", question: "من هو أول لاعب في تاريخ الدوري الإنجليزي الممتاز يسجل 100 هدف بقميص نادٍ واحد هو ساوثهامبتون أو بلاكبيرن؟ لا، من هو الهداف التاريخي للبريميرليغ برصيد 260 هدفاً؟", answers: ["شيرر", "آلان شيرر", "الان شيرر", "آلان", "shearer", "alan shearer"], hint: "لعب لبلاكبيرن روفرز ونيوكاسل يونايتد." },
+        { category: "تحدي الخبراء 💀", question: "في أي عام فاز نادي ستيوا بوخارست الروماني بلقب دوري أبطال أوروبا على حساب برشلونة بركلات الترجيح؟", answers: ["1986", "١٩٨٦"], hint: "في ثمانينيات القرن الماضي، وتحديداً في مدينة إشبيلية." },
+        { category: "تحدي الخبراء 💀", question: "من هو اللاعب البرازيلي الوحيد الذي فاز بكأس العالم، دوري أبطال أوروبا، وكوبا ليبرتادوريس؟ (من بين الرباعي كافو، رونالدينيو، ديدا، روكي جونيور)", answers: ["رونالدينيو", "كافو", "ديدا", "روكي جونيور", "ronaldinho", "cafu", "dida"], hint: "اشترك في هذا الإنجاز 4 برازيليين فقط، أشهرهم الساحر رقم 10." },
+        { category: "تحدي الخبراء 💀", question: "ما هو النادي الإنجليزي الذي يُعد آخر نادٍ من خارج (البيغ سيكس) يحقق لقب كأس الاتحاد الإنجليزي قبل 2025؟ (فاز بها عام 2021)", answers: ["ليستر", "ليستر سيتي", "leicester"], hint: "فاز على تشيلسي 1-0 في النهائي بهدف تيليمانس." },
+        { category: "تحدي الخبراء 💀", question: "من هو اللاعب الذي سجل أسرع هدف في تاريخ بطولة دوري أبطال أوروبا (بعد 10.12 ثانية فقط)؟", answers: ["ماكاي", "روي ماكاي", "roy makaay", "makaay"], hint: "مهاجم هولندي سجل الهدف بقميص بايرن ميونخ ضد ريال مدريد عام 2007." },
+        { category: "تحدي الخبراء 💀", question: "ما هو المنتخب الوحيد الذي فاز بلقب كأس العالم دون أن يخسر أي مباراة ودون أن يستقبل أي هدف في الأدوار الإقصائية؟ (منتخب أوروبي عام 1998 أو 2010)", answers: ["إسبانيا", "اسبانيا", "spain"], hint: "فاز في جميع مبارياته الإقصائية بنتيجة 1-0 في جنوب أفريقيا." },
+        { category: "تحدي الخبراء 💀", question: "من هو اللاعب الذي سجل هدف (القرن) في مرمى إنجلترا عام 1986 بعد مراوغة 5 لاعبين وحارس المرمى؟", answers: ["مارادونا", "دييغو مارادونا", "دييغو", "maradona"], hint: "سجله في نفس المباراة التي سجل فيها هدف يد الله." },
+        { category: "تحدي الخبراء 💀", question: "أي نادٍ ألماني يُعد أول نادٍ في التاريخ يفوز بدوري أبطال أوروبا بعد الخسارة في ربع النهائي ذهاباً؟ لا، من هو النادي الإسباني الذي فاز بكأس الكؤوس الأوروبية 4 مرات (الرقم القياسي)؟", answers: ["برشلونة", "برشلونه", "بارسا", "barcelona", "barca"], hint: "البطولة التي أُلغيت عام 1999 وكان يهيمن عليها الكتلان." },
+        { category: "تحدي الخبراء 💀", question: "من هو الحارس الذي تصدى لركلتي جزاء في نهائي دوري أبطال أوروبا 1986 ليفوز ستيوا بوخارست (تصدى لجميع ركلات برشلونة الـ 4)؟", answers: ["دوكادام", "هيلموت دوكادام", "duckadam"], hint: "لُقب ببطل إشبيلية." },
+        { category: "تحدي الخبراء 💀", question: "كم عدد الأهداف التي سجلها الأسطورة بيليه في نهائيات كأس العالم طوال مسيرته (1958، 1962، 1966، 1970)؟", answers: ["12", "١٢", "12 هدف", "اثنا عشر"], hint: "سجل 6 أهداف في نسخة 1958 وحدها." },
+        { category: "تحدي الخبراء 💀", question: "من هو اللاعب الذي يُعد أكثر من خاض مباريات في تاريخ بطولة دوري أبطال أوروبا (183 مباراة)؟", answers: ["رونالدو", "كريستيانو", "كريستيانو رونالدو", "ronaldo"], hint: "يتفوق بفارق بسيط على إيكر كاسياس وليونيل ميسي." },
+        { category: "تحدي الخبراء 💀", question: "أي نادٍ هولندي فاز بدوري أبطال أوروبا عام 1988 على حساب بنفيكا بركلات الترجيح؟", answers: ["آيندهوفن", "ايندهوفن", "psv", "بي اس في"], hint: "كان يقوده المدرب غوس هيدينك والمدافع رونالد كومان." },
+        { category: "تحدي الخبراء 💀", question: "من هو المدرب الذي قاد منتخب اليونان لتحقيق معجزة الفوز بيورو 2004 في البرتغال؟", answers: ["ريهاغل", "أوتو ريهاغل", "rehhagel"], hint: "مدرب ألماني اشتهر بالتنظيم الدفاعي الصارم." },
+        { category: "تحدي الخبراء 💀", question: "من هو اللاعب الذي سجل الهدف الذهبي لفرنسا في نهائي يورو 2000 ضد إيطاليا؟", answers: ["تريزيغيه", "ديفيد تريزيغيه", "trezeguet"], hint: "مهاجم يوفنتوس الفرنسي." },
+        { category: "تحدي الخبراء 💀", question: "ما هو النادي الإيطالي الذي فاز بلقب الدوري الإيطالي عام 2000 بقيادة المدرب سفين غوران إريكسون؟", answers: ["لاتسيو", "lazio"], hint: "يُلقب بـ (النسور) وهو الغريم التقليدي لروما." },
+        { category: "تحدي الخبراء 💀", question: "من هو اللاعب الوحيد الذي سجل هاتريك في نهائي كأس العالم مرتين أو في نهائي مونديال 1966؟ (في نهائي 1966)", answers: ["هيرست", "جيف هيرست", "hurst", "geoff hurst"], hint: "مهاجم إنجليزي سجل 3 أهداف في مرمى ألمانيا الغربية." },
+        { category: "تحدي الخبراء 💀", question: "أي نادٍ اسكتلندي فاز بدوري أبطال أوروبا عام 1967 كأول نادٍ بريطاني يحقق اللقب؟", answers: ["سلتيك", "سيلتيك", "celtic"], hint: "عُرف فريقه بـ (أسود لشبونة)." },
+        // --- دفعة ثالثة: تحدي الأساطير المستحيل 👑 ---
+        { category: "تحدي المستحيل 👑", question: "من هو النادي الوحيد في تاريخ دوري أبطال أوروبا الذي فاز بالبطولة بنتيجة 7-3 في النهائي (عام 1960)؟", answers: ["ريال مدريد", "ريال", "مدريد", "real madrid", "real"], hint: "فاز على آينتراخت فرانكفورت." },
+        { category: "تحدي المستحيل 👑", question: "من هو اللاعب الذي سجل 4 أهداف (سوبر هاتريك) في نهائي دوري أبطال أوروبا 1960؟", answers: ["بوشكاش", "فيرينتس بوشكاش", "puskas"], hint: "سميت جائزة أجمل هدف باسمه." },
+        { category: "تحدي المستحيل 👑", question: "من هو أول لاعب أرجنتيني يفوز بجائزة الكرة الذهبية (لعب بقميص إسبانيا وإيطاليا وفرنسا)؟", answers: ["دي ستيفانو", "ألفريدو دي ستيفانو", "di stefano"], hint: "أسطورة ريال مدريد التاريخية." },
+        { category: "تحدي المستحيل 👑", question: "في أي عام فاز نادي فينورد روتردام الهولندي بلقب دوري أبطال أوروبا كأول نادٍ هولندي يحققها؟", answers: ["1970", "١٩٧٠"], hint: "فاز على سلتيك في النهائي." },
+        { category: "تحدي المستحيل 👑", question: "من هو المدرب الإيطالي الذي فاز بدوري أبطال أوروبا مع ميلان عام 1989 و1990 وأحدث ثورة تكتيكية؟", answers: ["ساكي", "أريغو ساكي", "ارريغو ساكي", "sacchi"], hint: "مدرب الثورة الكروية الحديثة." },
+        { category: "تحدي المستحيل 👑", question: "من هو اللاعب الوحيد الذي فاز بالكرة الذهبية 3 مرات متتالية في الثمانينيات (1983، 1984، 1985)؟", answers: ["بلاتيني", "ميشيل بلاتيني", "platini"], hint: "نجم يوفنتوس ومنتخب فرنسا." },
+        { category: "تحدي المستحيل 👑", question: "أي منتخب فاز بأول نسخة من بطولة كأس الأمم الأوروبية (اليورو) عام 1960؟", answers: ["الاتحاد السوفيتي", "روسيا", "السوفيتي", "soviet union", "ussr"], hint: "كان يقوده الحارس ليف ياشين." },
+        { category: "تحدي المستحيل 👑", question: "من هو اللاعب الذي سجل هدف الفوز لتشيكوسلوفاكيا بركلة ترجيح شهيرة (سُميت باسمه) في نهائي يورو 1976؟", answers: ["بانينكا", "أنتونين بانينكا", "panenka"], hint: "الركلة الساقطة في منتصف المرمى." },
+        { category: "تحدي المستحيل 👑", question: "ما هو النادي الإنجليزي الذي فاز بكأس الكؤوس الأوروبية عام 1991 تحت قيادة السير أليكس فيرغسون؟", answers: ["يونايتد", "مانشستر يونايتد", "مان يونايتد", "man united"], hint: "فاز على برشلونة 2-1 بهدفين من مارك هيوز." },
+        { category: "تحدي المستحيل 👑", question: "من هو اللاعب الوحيد الذي سجل في نهائي كأس العالم ونهائي اليورو ونهائي دوري أبطال أوروبا؟ (مهاجم ألماني عام 1974)", answers: ["مولر", "غيرد مولر", "جيرد مولر", "muller"], hint: "المدفعجي الألماني." },
+        { category: "تحدي المستحيل 👑", question: "في أي عام أقيمت أول نسخة من بطولة الدوري الإنجليزي الممتاز بمسمى (البريميرليغ)؟", answers: ["1992", "١٩٩٢"], hint: "فاز بها مانشستر يونايتد في موسمها الأول." },
+        { category: "تحدي المستحيل 👑", question: "من هو أول لاعب يفوز بجائزة الحذاء الذهبي الأوروبي 6 مرات؟", answers: ["ميسي", "ليونيل", "ليونيل ميسي", "messi"], hint: "الهداف التاريخي للدوري الإسباني." },
+        { category: "تحدي المستحيل 👑", question: "ما هو النادي الإيطالي الذي فاز بلقب الدوري الإيطالي عام 1985 كمعجزة تاريخية؟", answers: ["فيرونا", "هيلاس فيرونا", "verona"], hint: "فاز به في عصر مارادونا وبلاتيني." },
+        { category: "تحدي المستحيل 👑", question: "من هو المدرب الذي قاد أياكس أمستردام للفوز بدوري أبطال أوروبا 1995 بفريق من الشباب؟", answers: ["فان خال", "لويس فان خال", "van gaal"], hint: "فاز على ميلان 1-0 بهدف باتريك كلويفرت." },
+        { category: "تحدي المستحيل 👑", question: "من هو اللاعب الذي سجل أسرع هدف في تاريخ نهائيات كأس العالم (بعد دقيقتين من بداية نهائي 1974)؟", answers: ["نيسكينز", "يوهان نيسكينز", "neeskeens"], hint: "لاعب وسط هولندا." },
+        { category: "تحدي المستحيل 👑", question: "أي منتخب يُعد أول منتخب يفوز بكأس العالم خارج قارته (عام 1958 في السويد)؟", answers: ["البرازيل", "برازيل", "brazil"], hint: "منتخب بيليه." },
+        { category: "تحدي المستحيل 👑", question: "من هو الهداف التاريخي لنادي يوفنتوس الإيطالي؟", answers: ["ديل بييرو", "أليساندرو ديل بييرو", "del piero"], hint: "الملك رقم 10." },
+        { category: "تحدي المستحيل 👑", question: "ما هو النادي الإسباني الذي فاز بلقب الدوري الإسباني عام 2000 لأول مرة في تاريخه؟", answers: ["ديبورتيفو", "لاكورونيا", "ديبورتيفو لاكورونيا", "deportivo"], hint: "سُمي حينها بـ (سوبر ديبور)." },
+        { category: "تحدي المستحيل 👑", question: "من هو اللاعب الذي فاز بلقب دوري أبطال أوروبا 6 مرات كلاعب كأول رقم قياسي قبل 2024؟", answers: ["خينتو", "باكو خينتو", "gento"], hint: "جناح ريال مدريد الأسطوري." },
+        { category: "تحدي المستحيل 👑", question: "في أي عام تأسس نادي برشلونة الإسباني؟", answers: ["1899", "١٨٩٩"], hint: "نهاية القرن التاسع عشر." },
+        { category: "تحدي المستحيل 👑", question: "في أي عام تأسس نادي ريال مدريد الإسباني؟", answers: ["1902", "١٩٠٢"], hint: "بداية القرن العشرين." },
+        { category: "تحدي المستحيل 👑", question: "من هو أول نادٍ يفوز بدوري أبطال أوروبا تحت مسماه الجديد عام 1993؟", answers: ["مارسيليا", "أولمبيك مارسيليا", "marseille"], hint: "نادٍ فرنسي." },
+        { category: "تحدي المستحيل 👑", question: "من هو اللاعب الفرنسي الذي يُعد الهداف التاريخي لنهائي كأس العالم؟ (سجل 4 أهداف في النهائيات)", answers: ["مبابي", "كيليان", "كيليان مبابي", "mbappe"], hint: "سجل هدفاً في 2018 وهاتريك في 2022." },
+        { category: "تحدي المستحيل 👑", question: "أي منتخب فاز بكأس القارات 2017 الأخيرة في تاريخ البطولة؟", answers: ["ألمانيا", "المانيا", "germany"], hint: "فاز على تشيلي 1-0 في النهائي." },
+        { category: "تحدي المستحيل 👑", question: "من هو اللاعب الهولندي الوحيد الذي فاز بالكرة الذهبية 3 مرات (1988، 1989، 1992)؟", answers: ["فان باستن", "ماركو فان باستن", "van basten"], hint: "أحد أعظم المهاجمين في تاريخ ميلان." }
+
+
+,
+{ category: "تحدي المستحيل 👑", question: "من هو النادي الذي فاز بلقب دوري أبطال أوروبا موسم 2024-2025 على حساب إنتر ميلان؟", answers: ["باريس", "باريس سان جيرمان", "psg", "بي اس جي"], hint: "نادٍ فرنسي حقق اللقب لأول مرة في تاريخه." },
+        { category: "الدوري الإسباني", question: "ما هو النادي الإسباني الذي يُلقب بـ (الغواصات الصفراء)؟", answers: ["فياريال", "villarreal"], hint: "يلعب في ملعب لا سيراميكا." },
+        { category: "قوانين كرة القدم", question: "كم عدد البطاقات الصفراء التي تؤدي إلى طرد اللاعب ببطاقة حمراء في المباراة الواحدة؟", answers: ["2", "٢", "اثنان", "اثنين", "بطاقتين"], hint: "الإنذار الثاني يعني الطرد." }
+
+    ];
+
+    let playerName = localStorage.getItem('topbinz_player_name') || '';
+    let currentMode = 'unlimited';
+    let currentQuestion = null;
+    let score = 0;
+    let streak = 0;
+    let bestScore = parseInt(localStorage.getItem('topbinz_best') || '0', 10);
+    let timer = null;
+    let timeLeft = 50;
+    let usedIndices = [];
+    let skipCount = 0;
+    let isAnswered = false;
+    let nextTimeout = null;
+    let choicesTimer = null;
+    let choicesTimeLeft = 10;
+    let choicesExpired = false;
+    let answeredCount = 0;
+    let unansweredCount = 0;
+    let savedAnsweredCount = 0;
+    let savedUnansweredCount = 0;
+
+    document.getElementById('bestVal').innerText = bestScore;
+
+    function getProgressKey() {
+        return 'topbinz_progress_' + (normalizeText(playerName).replace(/[^a-z0-9\u0600-\u06FF]/g, '_') || 'player');
+    }
+
+    function saveLocalProgress() {
+        if (!playerName) return;
+        const data = {
+            score: score,
+            streak: streak,
+            bestScore: bestScore,
+            usedIndices: usedIndices,
+            skipCount: skipCount,
+            answeredCount: answeredCount,
+            unansweredCount: unansweredCount,
+            savedAnsweredCount: savedAnsweredCount,
+            savedUnansweredCount: savedUnansweredCount
+        };
+        localStorage.setItem(getProgressKey(), JSON.stringify(data));
+    }
+
+    function loadLocalProgress() {
+        if (!playerName) return false;
+        try {
+            const raw = localStorage.getItem(getProgressKey());
+            if (!raw) return false;
+            const data = JSON.parse(raw);
+            score = data.score || 0;
+            streak = data.streak || 0;
+            if ((data.bestScore || 0) > bestScore) {
+                bestScore = data.bestScore;
+                localStorage.setItem('topbinz_best', bestScore);
+            }
+            usedIndices = Array.isArray(data.usedIndices) ? data.usedIndices : [];
+            skipCount = data.skipCount || 0;
+            answeredCount = data.answeredCount || 0;
+            unansweredCount = data.unansweredCount || 0;
+            savedAnsweredCount = data.savedAnsweredCount || 0;
+            savedUnansweredCount = data.savedUnansweredCount || 0;
+            updateStats();
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function clearLocalProgress() {
+        if (!playerName) return;
+        localStorage.removeItem(getProgressKey());
+    }
+
+    function updateUnlimitedButtonLabel() {
+        const titleEl = document.getElementById('unlimitedModeTitle');
+        const descEl = document.getElementById('unlimitedModeDesc');
+        const badgeEl = document.getElementById('unlimitedModeBadge');
+        if (!titleEl || !descEl || !badgeEl) return;
+        if (usedIndices.length > 0 && usedIndices.length < QUESTIONS.length) {
+            titleEl.innerText = 'متابعة اللعب من حيث توقفت ▶️';
+            descEl.innerText = `أنت في المستوى ${getPlayerLevel(answeredCount)} (${usedIndices.length} / ${QUESTIONS.length} سؤال)`;
+            badgeEl.innerText = 'استكمال';
+        } else {
+            titleEl.innerText = 'الطور المفتوح (بلا حدود)';
+            descEl.innerText = 'أسئلة متتالية محدثة بدون تكرار مع مؤقت زمني';
+            badgeEl.innerText = 'مجاني ∞';
+        }
+    }
+
+    // المدير الوحيد المسموح له بالتحكم مع كلمة مرور
+    const ADMIN_USERS = ['mohamed essam'];
+    const ADMIN_PASSWORD = '9999';
+
+    function isAdmin() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('admin') === '1') return true;
+        return ADMIN_USERS.includes(normalizeText(playerName));
+    }
+
+    function updateAdminUI() {
+        const show = isAdmin();
+        const btn = document.getElementById('adminToggleBtn');
+        const bar = document.getElementById('adminControlsBar');
+        if (btn) btn.style.display = show ? 'inline-block' : 'none';
+        if (bar) bar.style.display = show ? 'flex' : 'none';
+    }
+
+    window.resetSinglePlayer = async function(docId, name) {
+        if (!isAdmin()) return;
+        if (!confirm(`هل أنت متأكد من تصفير جميع أرقام وإجابات اللاعب (${name})؟`)) return;
+        try {
+            await setDoc(doc(db, "leaderboard", docId), {
+                bestScore: 0,
+                lastScore: 0,
+                gamesPlayed: 0,
+                answeredCount: 0,
+                unansweredCount: 0,
+                updatedAt: serverTimestamp()
+            }, { merge: true });
+            alert(`تم تصفير بيانات اللاعب (${name}) بنجاح.`);
+            loadLeaderboard();
+        } catch (err) {
+            console.error(err);
+            alert('تعذر التصفير، تأكد من الاتصال أو صلاحيات Firestore.');
+        }
+    };
+
+    window.resetAllPlayers = async function() {
+        if (!isAdmin()) return;
+        if (!confirm('تحذير: سيتم تصفير أرقام وإجابات جميع اللاعبين في لوحة الصدارة! هل تريد المتابعة؟')) return;
+        try {
+            const snapshot = await getDocs(collection(db, "leaderboard"));
+            const promises = [];
+            snapshot.forEach(docSnap => {
+                promises.push(setDoc(doc(db, "leaderboard", docSnap.id), {
+                    bestScore: 0,
+                    lastScore: 0,
+                    gamesPlayed: 0,
+                    answeredCount: 0,
+                    unansweredCount: 0,
+                    updatedAt: serverTimestamp()
+                }, { merge: true }));
+            });
+            await Promise.all(promises);
+            bestScore = 0;
+            localStorage.setItem('topbinz_best', '0');
+            document.getElementById('bestVal').innerText = '0';
+            alert('تم تصفير أرقام وإجابات جميع اللاعبين بنجاح.');
+            loadLeaderboard();
+        } catch (err) {
+            console.error(err);
+            alert('تعذر التصفير الجماعي.');
+        }
+    };
+
+    if (playerName) {
+        document.getElementById('displayPlayerName').innerText = playerName;
+        document.getElementById('playerBar').style.display = 'flex';
+        loadLocalProgress();
+        updateUnlimitedButtonLabel();
+        const rBtn = document.getElementById('restartFromZeroBtn');
+        if (rBtn) rBtn.style.display = (usedIndices.length > 0 && usedIndices.length < QUESTIONS.length) ? 'flex' : 'none';
+        updateAdminUI();
+        showScreen('homeScreen');
+    } else {
+        updateAdminUI();
+        showScreen('loginScreen');
+    }
+
+    document.getElementById('playerNameInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') savePlayerName();
+    });
+    document.getElementById('answerInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') checkAnswer();
+    });
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    window.openLogin = function() {
+        clearInterval(timer);
+        clearTimeout(nextTimeout);
+        clearInterval(choicesTimer);
+        const ct = document.getElementById('choicesTimerText'); if (ct) ct.style.display = 'none';
+        choicesExpired = false;
+        document.getElementById('playerNameInput').value = playerName;
+        showScreen('loginScreen');
+    };
+
+    window.savePlayerName = function() {
+        const val = document.getElementById('playerNameInput').value.trim();
+        if (!val) return;
+        if (ADMIN_USERS.includes(normalizeText(val))) {
+            const pass = prompt('أدخل كلمة المرور الخاصة بحساب المدير (Mohamed Essam):');
+            if (pass !== ADMIN_PASSWORD) {
+                alert('كلمة المرور غير صحيحة! لا يمكنك الدخول بهذا الاسم.');
+                return;
+            }
+            sessionStorage.setItem('topbinz_admin_auth', '1');
+        } else {
+            sessionStorage.removeItem('topbinz_admin_auth');
+        }
+        playerName = val;
+        localStorage.setItem('topbinz_player_name', playerName);
+        document.getElementById('displayPlayerName').innerText = playerName;
+        document.getElementById('playerBar').style.display = 'flex';
+        loadLocalProgress();
+        updateUnlimitedButtonLabel();
+        const rBtn = document.getElementById('restartFromZeroBtn');
+        if (rBtn) rBtn.style.display = (usedIndices.length > 0 && usedIndices.length < QUESTIONS.length) ? 'flex' : 'none';
+        updateAdminUI();
+        showScreen('homeScreen');
+    };
+
+    window.goHome = function() {
+        clearInterval(timer);
+        clearTimeout(nextTimeout);
+        clearInterval(choicesTimer);
+        const ct = document.getElementById('choicesTimerText'); if (ct) ct.style.display = 'none';
+        choicesExpired = false;
+        if (!playerName) {
+            showScreen('loginScreen');
+            return;
+        }
+        saveLocalProgress();
+        updateUnlimitedButtonLabel();
+        const rBtn = document.getElementById('restartFromZeroBtn');
+        if (rBtn) rBtn.style.display = (usedIndices.length > 0 && usedIndices.length < QUESTIONS.length) ? 'flex' : 'none';
+        showScreen('homeScreen');
+    };
+
+    window.startFreshGame = function() {
+        if (!confirm('هل تريد فعلاً بدء جولة جديدة من السؤال الأول؟')) return;
+        clearLocalProgress();
+        score = 0;
+        streak = 0;
+        usedIndices = [];
+        skipCount = 0;
+        choicesExpired = false;
+        clearInterval(choicesTimer);
+        updateStats();
+        showScreen('gameScreen');
+        nextQuestion();
+    };
+
+    window.startGame = function(mode) {
+        if (!playerName) {
+            showScreen('loginScreen');
+            return;
+        }
+        currentMode = mode;
+        if (mode === 'unlimited') {
+            loadLocalProgress();
+        } else {
+            // في تسديدة اليوم لا نمسح تقدم الطور المفتوح المحفوظ
+        }
+        choicesExpired = false;
+        clearInterval(choicesTimer);
+        updateStats();
+        showScreen('gameScreen');
+        nextQuestion();
+    };
+
+    function getPlayerLevel(ansCount) {
+        const lvl = Math.floor((ansCount || 0) / 10) + 1;
+        return Math.min(17, Math.max(1, lvl));
+    }
+
+    function getLevelTitle(lvl) {
+        if (lvl <= 3) return 'مبتدئ';
+        if (lvl <= 6) return 'هاوٍ';
+        if (lvl <= 9) return 'متوسط';
+        if (lvl <= 12) return 'متقدم';
+        if (lvl <= 14) return 'خبير 💀';
+        return 'أسطوري 👑';
+    }
+
+    function getQuestionDifficulty(q) {
+        const cat = q.category || '';
+        if (cat.includes('تحدي المستحيل')) return 4;
+        if (cat.includes('تحدي الخبراء')) return 3;
+        if (cat.includes('تحدي الصعوبة القصوى')) return 2;
+        return 1;
+    }
+
+    function updateLevelBadge(ansCount) {
+        const el = document.getElementById('playerLevelBadge');
+        if (!el) return;
+        const count = ansCount || 0;
+        const lvl = getPlayerLevel(count);
+        el.innerText = `المستوى ${lvl} • ${getLevelTitle(lvl)}`;
+        const inLevel = count % 10;
+        const pct = lvl >= 17 && count >= 170 ? 100 : (inLevel / 10) * 100;
+        const fillEl = document.getElementById('xpFillBar');
+        const txtEl = document.getElementById('xpProgressText');
+        const pctEl = document.getElementById('xpPercentText');
+        if (fillEl) fillEl.style.width = `${pct}%`;
+        if (txtEl) txtEl.innerText = (lvl >= 17 && count >= 170) ? '👑 وصلت إلى أعلى مستوى!' : `${inLevel} / 10 إجابات للمستوى التالي`;
+        if (pctEl) pctEl.innerText = `${Math.round(pct)}%`;
+    }
+
+    function updateStats() {
+        document.getElementById('scoreVal').innerText = score;
+        document.getElementById('streakVal').innerText = streak;
+        if (score > bestScore) {
+            bestScore = score;
+            localStorage.setItem('topbinz_best', bestScore);
+            document.getElementById('bestVal').innerText = bestScore;
+        }
+        updateLevelBadge(answeredCount);
+        if (typeof saveLocalProgress === 'function' && currentMode === 'unlimited') {
+            saveLocalProgress();
+        }
+    }
+
+    async function saveLiveStats() {
+        if (!playerName) return;
+        const deltaAns = answeredCount - savedAnsweredCount;
+        const deltaUnans = unansweredCount - savedUnansweredCount;
+        if (deltaAns <= 0 && deltaUnans <= 0) return;
+
+        try {
+            const safeDocId = normalizeText(playerName).replace(/[^a-z0-9\u0600-\u06FF]/g, '_') || 'player';
+            const docRef = doc(db, "leaderboard", safeDocId);
+            const snap = await getDoc(docRef);
+            const prevBest = snap.exists() ? (snap.data().bestScore || 0) : 0;
+            const prevAnswered = snap.exists() ? (snap.data().answeredCount || 0) : 0;
+            const prevUnanswered = snap.exists() ? (snap.data().unansweredCount || 0) : 0;
+
+            await setDoc(docRef, {
+                name: playerName,
+                bestScore: Math.max(prevBest, score, bestScore),
+                answeredCount: prevAnswered + deltaAns,
+                unansweredCount: prevUnanswered + deltaUnans,
+                updatedAt: serverTimestamp()
+            }, { merge: true });
+
+            savedAnsweredCount += deltaAns;
+            savedUnansweredCount += deltaUnans;
+        } catch (err) {
+            console.error("saveLiveStats error:", err);
+        }
+    }
+
+    async function saveScoreToCloud(roundScore) {
+        const statusEl = document.getElementById('syncStatus');
+        if (!playerName || (roundScore <= 0 && answeredCount === 0 && unansweredCount === 0)) return;
+        statusEl.style.color = '#0ea5e9';
+        statusEl.innerText = 'جاري حفظ النتيجة في السحابة...';
+
+        try {
+            const safeDocId = normalizeText(playerName).replace(/[^a-z0-9\u0600-\u06FF]/g, '_') || 'player';
+            const docRef = doc(db, "leaderboard", safeDocId);
+            const snap = await getDoc(docRef);
+
+            const prevBest = snap.exists() ? (snap.data().bestScore || 0) : 0;
+            const prevGames = snap.exists() ? (snap.data().gamesPlayed || 0) : 0;
+            const prevAnswered = snap.exists() ? (snap.data().answeredCount || 0) : 0;
+            const prevUnanswered = snap.exists() ? (snap.data().unansweredCount || 0) : 0;
+            const newBest = Math.max(prevBest, roundScore, bestScore);
+
+            const unsavedAns = Math.max(0, answeredCount - savedAnsweredCount);
+            const unsavedUnans = Math.max(0, unansweredCount - savedUnansweredCount);
+
+            await setDoc(docRef, {
+                name: playerName,
+                bestScore: newBest,
+                lastScore: roundScore,
+                gamesPlayed: prevGames + 1,
+                answeredCount: prevAnswered + unsavedAns,
+                unansweredCount: prevUnanswered + unsavedUnans,
+                updatedAt: serverTimestamp()
+            }, { merge: true });
+
+            savedAnsweredCount = answeredCount;
+            savedUnansweredCount = unansweredCount;
+
+            statusEl.style.color = '#10b981';
+            statusEl.innerText = '✅ تم حفظ نتيجتك في لوحة الصدارة بنجاح!';
+        } catch (err) {
+            console.error(err);
+            statusEl.style.color = '#ef4444';
+            statusEl.innerText = 'تعذر الحفظ السحابي (تأكد من الاتصال أو صلاحيات Firestore).';
+        }
+    }
+
+    window.openLeaderboard = function() {
+        clearInterval(timer);
+        clearTimeout(nextTimeout);
+        clearInterval(choicesTimer);
+        const ct = document.getElementById('choicesTimerText'); if (ct) ct.style.display = 'none';
+        choicesExpired = false;
+        updateAdminUI();
+        showScreen('leaderboardScreen');
+        loadLeaderboard();
+    };
+
+    window.loadLeaderboard = async function() {
+        const listEl = document.getElementById('leaderboardList');
+        listEl.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 20px;">جاري تحميل النتائج...</p>';
+        try {
+            const q = query(collection(db, "leaderboard"), orderBy("bestScore", "desc"), limit(50));
+            const snapshot = await getDocs(q);
+
+            if (snapshot.empty) {
+                listEl.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 20px;">لا توجد نتائج مسجلة بعد. كن أول من يسجل!</p>';
+                return;
+            }
+
+            let html = '';
+            let rank = 1;
+            snapshot.forEach(docSnap => {
+                const data = docSnap.data();
+                const isMe = playerName && normalizeText(data.name) === normalizeText(playerName);
+                const safeDisplayName = escapeHtml(data.name || 'لاعب').replace(/'/g, "\\'");
+                const adminResetBtn = isAdmin()
+                    ? `<button class="btn btn-sm" style="background:#fee2e2; color:#991b1b; margin-right:8px;" onclick="resetSinglePlayer('${docSnap.id}', '${safeDisplayName}')">تصفير</button>`
+                    : '';
+
+                html += `
+                    <div class="lb-item ${isMe ? 'me' : ''}">
+                        <div class="lb-name-wrap">
+                            <span class="lb-rank">${rank}</span>
+                            <div>
+                                <div>${escapeHtml(data.name || 'لاعب')} <span class="badge" style="font-size:0.68rem; padding:2px 7px; margin-right:4px;">المستوى ${getPlayerLevel(data.answeredCount || 0)}</span> ${isMe ? '(أنت)' : ''}</div>
+                                <div class="lb-meta">آخر جولة: ${data.lastScore || 0} | الجولات: ${data.gamesPlayed || 1} | ✅ مُجابة: ${data.answeredCount || 0} | ❌ لم يُجب: ${data.unansweredCount || 0}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center;">
+                            <div class="lb-score">${data.bestScore || 0}</div>
+                            ${adminResetBtn}
+                        </div>
+                    </div>
+                `;
+                rank++;
+            });
+            listEl.innerHTML = html;
+        } catch (err) {
+            console.error(err);
+            listEl.innerHTML = '<p style="text-align: center; color: #ef4444; padding: 20px;">تعذر تحميل لوحة الصدارة.</p>';
+        }
+    };
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.innerText = text;
+        return div.innerHTML;
+    }
+
+    function nextQuestion() {
+        clearInterval(timer);
+        clearTimeout(nextTimeout);
+        isAnswered = false;
+        document.getElementById('feedbackBox').className = 'feedback';
+        document.getElementById('feedbackBox').innerText = '';
+        document.getElementById('hintBox').style.display = 'none';
+        document.getElementById('choicesBox').classList.remove('active');
+        document.getElementById('choicesBox').innerHTML = '';
+        clearInterval(choicesTimer);
+        choicesExpired = false;
+        const ctReset = document.getElementById('choicesTimerText');
+        if (ctReset) ctReset.style.display = 'none';
+        
+        document.getElementById('answerInput').value = '';
+        document.getElementById('answerInput').focus();
+
+        if (currentMode === 'daily') {
+            const dayIndex = new Date().getDate() % QUESTIONS.length;
+            currentQuestion = QUESTIONS[dayIndex];
+            document.getElementById('qProgress').innerText = 'تسديدة اليوم';
+        } else {
+            if (usedIndices.length === QUESTIONS.length) {
+                endRoundAndSave('أسطورة! أنهيت جميع الأسئلة المحدثة 🏆', 'مبروك! أتممت بنك الأسئلة بالكامل بدون تكرار.');
+                return;
+            }
+            const currentLvl = getPlayerLevel(answeredCount);
+            let targetDiff = 1;
+            if (currentLvl >= 14) targetDiff = 4;      // تحدي المستحيل
+            else if (currentLvl >= 10) targetDiff = 3; // تحدي الخبراء
+            else if (currentLvl >= 6) targetDiff = 2;  // تحدي الصعوبة القصوى
+            else targetDiff = 1;                       // سهل ومتوسط
+
+            let candidates = [];
+            for (let i = 0; i < QUESTIONS.length; i++) {
+                if (!usedIndices.includes(i) && getQuestionDifficulty(QUESTIONS[i]) === targetDiff) {
+                    candidates.push(i);
+                }
+            }
+            // إذا انتهت أسئلة هذه الفئة نأخذ أي سؤال متبقٍ قريب في الصعوبة
+            if (candidates.length === 0) {
+                for (let i = 0; i < QUESTIONS.length; i++) {
+                    if (!usedIndices.includes(i)) candidates.push(i);
+                }
+            }
+
+            const idx = candidates[Math.floor(Math.random() * candidates.length)];
+            usedIndices.push(idx);
+            currentQuestion = QUESTIONS[idx];
+            document.getElementById('qProgress').innerText = `المستوى ${currentLvl} | ${usedIndices.length} / ${QUESTIONS.length}`;
+        }
+
+        document.getElementById('qCategory').innerText = `الفئة: ${currentQuestion.category}`;
+        document.getElementById('questionText').innerText = currentQuestion.question;
+        startTimer();
+    }
+
+    function startTimer() {
+        timeLeft = 50;
+        const fill = document.getElementById('timerFill');
+        const text = document.getElementById('timerText');
+        fill.style.width = '100%';
+        fill.style.backgroundColor = 'var(--accent)';
+        text.innerText = `${timeLeft} ثانية`;
+
+        timer = setInterval(() => {
+            timeLeft--;
+            text.innerText = `${timeLeft} ثانية`;
+            fill.style.width = `${(timeLeft / 50) * 100}%`;
+
+            if (timeLeft <= 7) {
+                fill.style.backgroundColor = 'var(--danger)';
+            }
+
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                unansweredCount++;
+                saveLiveStats();
+                handleWrong(`انتهى الوقت! الإجابة الصحيحة: ${currentQuestion.answers[0]}`);
+            }
+        }, 1000);
+    }
+
+    // تحويل الأرقام العربية (٠-٩) والفارسية (۰-۹) إلى أرقام إنجليزية (0-9)
+    function convertArabicDigits(str) {
+        return str
+            .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632)
+            .replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776);
+    }
+
+    function normalizeText(str) {
+        return convertArabicDigits(str)
+            .trim()
+            .toLowerCase()
+            .replace(/[ًٌٍَُِّْ]/g, '')
+            .replace(/[أإآ]/g, 'ا')
+            .replace(/ة/g, 'ه')
+            .replace(/ى/g, 'ي')
+            .replace(/\bال/g, '')
+            .replace(/[-_]/g, ' ')
+            .replace(/\s+/g, ' ');
+    }
+
+    function levenshtein(a, b) {
+        const dp = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+        for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+        for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+        for (let i = 1; i <= a.length; i++) {
+            for (let j = 1; j <= b.length; j++) {
+                const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                dp[i][j] = Math.min(
+                    dp[i - 1][j] + 1,
+                    dp[i][j - 1] + 1,
+                    dp[i - 1][j - 1] + cost
+                );
+            }
+        }
+        return dp[a.length][b.length];
+    }
+
+    function isFuzzyMatch(userInput, correctAns) {
+        const u = normalizeText(userInput);
+        const c = normalizeText(correctAns);
+        if (!u) return false;
+        if (u === c) return true;
+
+        // إذا كانت الإجابة رقماً أو تحتوي على أرقام، نقارن الأرقام بعد التحويل
+        if (/^\d+$/.test(c) && /^\d+$/.test(u)) {
+            return u === c;
+        }
+
+        const cWords = c.split(' ');
+        const uWords = u.split(' ');
+
+        const maxErrors = (len) => {
+            if (len <= 3) return 0;
+            if (len <= 6) return 1;
+            return 2;
+        };
+
+        if (levenshtein(u, c) <= maxErrors(c.length)) return true;
+
+        for (const uw of uWords) {
+            if (uw.length < 2) continue;
+            for (const cw of cWords) {
+                if (cw.length < 2) continue;
+                if (levenshtein(uw, cw) <= maxErrors(cw.length)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    window.checkAnswer = function() {
+        if (isAnswered) return;
+        const input = document.getElementById('answerInput').value;
+        if (!input.trim()) return;
+
+        isAnswered = true;
+        clearInterval(choicesTimer);
+        // تعطيل أزرار الخيارات فوراً لمنع الضغط المتكرر
+        document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+
+        if (choicesExpired) {
+            clearInterval(timer);
+            unansweredCount++;
+            saveLiveStats();
+            const fb = document.getElementById('feedbackBox');
+            fb.className = 'feedback wrong';
+            fb.innerText = `⌛ انتهى وقت الخيارات! لم يُحتسب السؤال. الإجابة: ${currentQuestion.answers[0]}`;
+            nextTimeout = setTimeout(() => {
+                if (currentMode === 'daily') endRoundAndSave('انتهى وقت الخيارات', `الإجابة كانت: ${currentQuestion.answers[0]}`);
+                else nextQuestion();
+            }, 1500);
+            return;
+        }
+
+        answeredCount++;
+        saveLiveStats();
+        const isCorrect = currentQuestion.answers.some(ans => isFuzzyMatch(input, ans));
+
+        clearInterval(timer);
+
+        if (isCorrect) {
+            streak++;
+            const pointsEarned = 100 + (timeLeft * 4);
+            score += pointsEarned;
+            updateStats();
+
+            const newLvl = getPlayerLevel(answeredCount);
+            const prevLvl = getPlayerLevel(answeredCount - 1);
+            const levelUpMsg = newLvl > prevLvl ? ` | 🎉 مبروك! ترقّيت إلى المستوى ${newLvl} (${getLevelTitle(newLvl)})!` : '';
+
+            const fb = document.getElementById('feedbackBox');
+            fb.className = 'feedback correct';
+            fb.innerText = `✅ هدف رائع! الإجابة الصحيحة: ${currentQuestion.answers[0]} (+${pointsEarned} نقطة)${levelUpMsg}`;
+
+            nextTimeout = setTimeout(() => {
+                if (currentMode === 'daily') endRoundAndSave('أحسنت! أنهيت تسديدة اليوم 🎉', 'تم تسجيل نقاطك في رصيدك.');
+                else nextQuestion();
+            }, 1400);
+        } else {
+            handleWrong(`❌ خطأ! الإجابة الصحيحة: ${currentQuestion.answers[0]}`);
+        }
+    };
+
+    function handleWrong(msg) {
+        isAnswered = true;
+        document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+        streak = 0;
+        updateStats();
+        const fb = document.getElementById('feedbackBox');
+        fb.className = 'feedback wrong';
+        fb.innerText = msg;
+
+        nextTimeout = setTimeout(() => {
+            if (currentMode === 'daily') endRoundAndSave('حظ أوفر في تسديدة الغد', `الإجابة كانت: ${currentQuestion.answers[0]}`);
+            else nextQuestion();
+        }, 1800);
+    }
+
+
+
+    function getPartialHint(answers) {
+        const raw = (answers && answers[0] ? String(answers[0]).trim() : '');
+        if (!raw) return '...';
+
+        // إذا كانت الإجابة رقمية (مثل 1986 أو 12)
+        const digitsOnly = convertArabicDigits(raw).replace(/\s+/g, '');
+        if (/^\d+$/.test(digitsOnly)) {
+            if (digitsOnly.length <= 2) return digitsOnly[0] + '*';
+            const showCount = Math.ceil(digitsOnly.length / 2);
+            return digitsOnly.slice(0, showCount) + '*'.repeat(digitsOnly.length - showCount);
+        }
+
+        // إذا كانت الإجابة أكثر من كلمة (مثل: مانشستر يونايتد)
+        const words = raw.split(/\s+/).filter(Boolean);
+        if (words.length >= 2) {
+            return words[0] + ' ...';
+        }
+
+        // إذا كانت الإجابة كلمة واحدة (نظهر أول جزء منها فقط)
+        if (raw.length <= 3) {
+            return raw.slice(0, 1) + '...';
+        }
+        const showChars = Math.max(2, Math.ceil(raw.length * 0.45));
+        return raw.slice(0, showChars) + '...';
+    }
+
+    window.showHint = function() {
+        const hintBox = document.getElementById('hintBox');
+        const partial = getPartialHint(currentQuestion.answers);
+        hintBox.innerText = `💡 تلميح: ${partial}`;
+        hintBox.style.display = 'block';
+    };
+
+    // قوائم ذكية مصنفة حسب المركز ونوع الإجابة لضمان منطقية الخيارات الثلاثة
+    const SMART_POOLS = {
+        goalkeeper: [
+            "نوير", "بوفون", "كاسياس", "بونو", "كورتوا", "أليسون", "ياشين", "دوكادام",
+            "تير شتيغن", "دوناروما", "إيدرسون", "أوبلاك", "ماينان", "ديفيد رايا", "أوليفر كان", "فان دير سار"
+        ],
+        defender: [
+            "فان دايك", "راموس", "مالديني", "حكيمي", "روبن دياز", "أراوخو", "بويول", "بيكيه",
+            "كافو", "روبرتو كارلوس", "كانافارو", "ألبا", "كارفاخال", "ساليبا", "روديغر", "باستوني"
+        ],
+        midfielder: [
+            "مودريتش", "دي بروين", "إنييستا", "تشافي", "بيلينغهام", "رودري", "كروس", "كانتي",
+            "جيرارد", "لامبارد", "برونو", "بيرلو", "كاكا", "بالمر", "بيدري", "غافي", "سيدورف", "بلاتيني", "زيدان", "نيسكينز"
+        ],
+        forward: [
+            "مبابي", "ميسي", "هاري كين", "كريستيانو رونالدو", "هالاند", "سواريز", "ليفاندوفسكي", "نيمار",
+            "بنزيما", "بيل", "يامال", "فينيسيوس", "مارادونا", "بيليه", "إبراهيموفيتش", "روبن", "رونالدينيو",
+            "دروغبا", "روني", "هنري", "توتي", "محرز", "أغويرو", "سون", "هازارد", "شيفتشينكو", "غريزمان",
+            "أوسيمين", "كفاراتسخيليا", "لاوتارو", "ماني", "فان بيرسي", "إيتو", "شيرر", "ماكاي", "تريزيغيه", "هيرست", "بوشكاش", "دي ستيفانو", "مولر", "ديل بييرو", "خينتو", "فان باستن", "كومان"
+        ],
+        coach: [
+            "غوارديولا", "أنشيلوتي", "مورينيو", "زيدان", "ديشان", "دالغليش", "كلوف", "ريهاغل", "ساكي", "فان خال",
+            "كلوب", "سيميوني", "فيرغسون", "فينغر", "تشابي ألونسو", "توخيل", "لويس إنريكي"
+        ],
+        club: [
+            "ريال مدريد", "برشلونة", "ليفربول", "يوفنتوس", "ميلان", "انتر ميلان", "أتلتيكو مدريد", "أرسنال",
+            "بايرن ميونخ", "تشيلسي", "ليستر سيتي", "أياكس", "مارسيليا", "باير ليفركوزن", "توتنهام", "إشبيلية",
+            "مانشستر سيتي", "مانشستر يونايتد", "نابولي", "نوتنغهام فورست", "هامبورغ", "النجم الأحمر", "بوروسيا دورتموند",
+            "آيندهوفن", "لاتسيو", "سلتيك", "فيرونا", "ديبورتيفو لاكورونيا", "باريس سان جيرمان", "روما", "بنفيكا", "بورتو"
+        ],
+        national: [
+            "الأوروغواي", "ألمانيا", "إيطاليا", "إسبانيا", "فرنسا", "قطر", "البرازيل", "الأرجنتين",
+            "اليابان", "مصر", "الدنمارك", "الكاميرون", "الاتحاد السوفيتي", "إنجلترا", "هولندا", "البرتغال", "كرواتيا", "المغرب"
+        ],
+        stadium: [
+            "سانتياغو برنابيو", "كامب نو", "أنفيلد", "أولد ترافورد", "الإمارات", "ستامفورد بريدج", "سان سيرو", "أليانز أرينا", "سيغنال إيدونا بارك"
+        ]
+    };
+
+    function detectSmartType(qText, correctAns) {
+        const t = qText;
+        const a = normalizeText(correctAns);
+        const rawDigits = convertArabicDigits(correctAns).replace(/\s+/g, '');
+        if (/^\d+$/.test(rawDigits)) return 'number';
+
+        // 1. الأولوية الأولى: مطابقة الإجابة الصحيحة نفسها مع القوائم المصنفة لمنع أي خطأ (مثل ظهور ملعب مع لاعب)
+        for (const [key, list] of Object.entries(SMART_POOLS)) {
+            if (list.some(item => normalizeText(item) === a)) return key;
+        }
+
+        // 2. الأولوية الثانية: فحص صيغة السؤال بدقة
+        if (t.includes('اسم ملعب') || t.includes('ما هو الملعب')) return 'stadium';
+        if (t.includes('حارس مرمى') || t.includes('الحارس')) return 'goalkeeper';
+        if (t.includes('مدافع') || t.includes('ظهير')) return 'defender';
+        if (t.includes('المدرب') || t.includes('مدرب فرنسي') || t.includes('مدرب إيطالي') || t.includes('مدرب ألماني')) return 'coach';
+        if (t.includes('أي منتخب') || t.includes('ما هو المنتخب') || t.includes('أي دولة') || t.includes('دول استضافت')) return 'national';
+        if (t.includes('ما هو النادي') || t.includes('أي نادي') || t.includes('أي نادٍ') || t.includes('أول نادٍ')) return 'club';
+        if (t.includes('لاعب وسط') || t.includes('صانع') || t.includes('الفتى الذهبي')) return 'midfielder';
+        if (t.includes('مهاجم') || t.includes('جناح') || t.includes('هداف') || t.includes('هاتريك')) return 'forward';
+
+        return 'general';
+    }
+
+    window.showChoices = function() {
+        const box = document.getElementById('choicesBox');
+        if (!currentQuestion) return;
+
+        const correctAns = currentQuestion.answers[0];
+        const correctNorm = normalizeText(correctAns);
+        const smartType = detectSmartType(currentQuestion.question, correctAns);
+        const pool = [];
+        const seen = new Set([correctNorm]);
+
+        // إزالة "تييري؟ لا" إن وجدت سهواً
+        const addCandidate = (cand) => {
+            if (!cand || cand.includes('؟')) return;
+            const norm = normalizeText(cand);
+            if (!norm || seen.has(norm)) return;
+            seen.add(norm);
+            pool.push(cand);
+        };
+
+        if (smartType === 'number') {
+            const num = parseInt(convertArabicDigits(correctAns).replace(/\D/g, ''), 10);
+            if (!isNaN(num)) {
+                if (num >= 1800 && num <= 2030) {
+                    // سنوات: نولد سنوات قريبة منطقية
+                    const offsets = [-4, -3, -2, -1, 1, 2, 3, 4];
+                    offsets.forEach(off => {
+                        const y = num + off;
+                        if (y <= 2026) addCandidate(String(y));
+                    });
+                } else {
+                    // أرقام صغيرة (عدد أهداف / لاعبين / بطولات / دقائق)
+                    const offsets = [-3, -2, -1, 1, 2, 3, 4];
+                    offsets.forEach(off => {
+                        const v = num + off;
+                        if (v > 0) addCandidate(String(v));
+                    });
+                }
+            }
+        } else if (SMART_POOLS[smartType]) {
+            SMART_POOLS[smartType].forEach(addCandidate);
+        }
+
+        // احتياط فقط إذا لم يمتلئ المسبح
+        if (pool.length < 2) {
+            QUESTIONS.forEach(q => {
+                if (q === currentQuestion) return;
+                const cand = q.answers && q.answers[0] ? String(q.answers[0]).trim() : '';
+                if (detectSmartType(q.question, cand) === smartType) {
+                    addCandidate(cand);
+                }
+            });
+        }
+
+        // خلط واختيار إجابتين خاطئتين من نفس المركز/الفئة
+        for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+
+        const options = [correctAns, pool[0], pool[1]].filter(Boolean);
+
+        // خلط ترتيب الخيارات الثلاثة
+        for (let i = options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [options[i], options[j]] = [options[j], options[i]];
+        }
+
+        box.innerHTML = '';
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.innerText = opt;
+            btn.onclick = () => {
+                document.getElementById('answerInput').value = opt;
+                checkAnswer();
+            };
+            box.appendChild(btn);
+        });
+        box.classList.add('active');
+
+        // مؤقت داخلي للخيارات (10 ثوانٍ) مستقل عن المؤقت الخارجي
+        clearInterval(choicesTimer);
+        choicesTimeLeft = 10;
+        choicesExpired = false;
+        const cTimerEl = document.getElementById('choicesTimerText');
+        cTimerEl.style.display = 'block';
+        cTimerEl.style.background = '#fef3c7';
+        cTimerEl.style.color = '#b45309';
+        cTimerEl.innerText = `⏳ وقت الخيارات: ${choicesTimeLeft} ثوانٍ`;
+
+        choicesTimer = setInterval(() => {
+            choicesTimeLeft--;
+            if (choicesTimeLeft > 0) {
+                cTimerEl.innerText = `⏳ وقت الخيارات: ${choicesTimeLeft} ثوانٍ`;
+            } else {
+                clearInterval(choicesTimer);
+                choicesExpired = true;
+                cTimerEl.style.background = '#fee2e2';
+                cTimerEl.style.color = '#991b1b';
+                cTimerEl.innerText = '⌛ انتهى وقت الخيارات (لن يُحتسب هذا السؤال)';
+                document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+            }
+        }, 1000);
+    };
+
+    window.skipQuestion = function() {
+        if (isAnswered) return;
+        isAnswered = true;
+        clearInterval(timer);
+        clearInterval(choicesTimer);
+        clearTimeout(nextTimeout);
+        unansweredCount++;
+        saveLiveStats();
+        skipCount++;
+        const penalty = 50;
+        if (currentMode === 'daily') {
+            endRoundAndSave('تم تخطي تسديدة اليوم', `الإجابة كانت: ${currentQuestion.answers[0]}`);
+            return;
+        }
+        if (skipCount % 2 === 0) {
+            score = Math.max(0, score - penalty);
+            streak = 0;
+            updateStats();
+            const fb = document.getElementById('feedbackBox');
+            fb.className = 'feedback wrong';
+            fb.innerText = `⏭ تم تخطي سؤالين! تم خصم ${penalty} نقطة من رصيدك.`;
+            nextTimeout = setTimeout(() => nextQuestion(), 1400);
+        } else {
+            const fb = document.getElementById('feedbackBox');
+            fb.className = 'feedback wrong';
+            fb.innerText = `⏭ تم التخطي (1/2) — التخطي القادم سيخصم ${penalty} نقطة!`;
+            nextTimeout = setTimeout(() => nextQuestion(), 1200);
+        }
+    };
+
+    window.endRoundAndSave = function(title = 'تم إنهاء الجولة!', msg = 'يمكنك مشاهدة ترتيبك الآن في لوحة الصدارة.') {
+        clearInterval(timer);
+        clearTimeout(nextTimeout);
+        clearInterval(choicesTimer);
+        const ct = document.getElementById('choicesTimerText'); if (ct) ct.style.display = 'none';
+        choicesExpired = false;
+        document.getElementById('finalScore').innerText = score;
+        document.getElementById('resultTitle').innerText = title;
+        document.getElementById('resultMsg').innerText = msg;
+        document.getElementById('syncStatus').innerText = '';
+        showScreen('resultScreen');
+        saveScoreToCloud(score);
+    };
+</script>
+
+
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch((err) => {
+                console.log('SW registration skipped:', err);
+            });
+        });
+    }
+</script>
+
+</body>
+</html>
