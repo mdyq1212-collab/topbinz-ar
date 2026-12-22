@@ -950,6 +950,7 @@
             const cloudAns = Number(data.answeredCount || 0);
             const cloudUnans = Number(data.unansweredCount || 0);
             const cloudBest = Number(data.bestScore || 0);
+            const cloudLast = Number(data.lastScore || 0);
 
             if (cloudAns > answeredCount) answeredCount = cloudAns;
             if (cloudUnans > unansweredCount) unansweredCount = cloudUnans;
@@ -957,11 +958,17 @@
                 bestScore = cloudBest;
                 localStorage.setItem('topbinz_best', bestScore);
             }
+            if (score === 0 && cloudLast > 0) {
+                score = cloudLast;
+            }
             savedAnsweredCount = Math.max(savedAnsweredCount, cloudAns, answeredCount);
             savedUnansweredCount = Math.max(savedUnansweredCount, cloudUnans, unansweredCount);
 
+            saveLocalProgress();
             updateStats();
             updateUnlimitedButtonLabel();
+            const rBtn = document.getElementById('restartFromZeroBtn');
+            if (rBtn) rBtn.style.display = (usedIndices.length > 0 && usedIndices.length < QUESTIONS.length) ? 'flex' : 'none';
         } catch (err) {
             console.error("syncCloudPlayerStats error:", err);
         }
@@ -1144,7 +1151,7 @@
         nextQuestion();
     };
 
-    window.startGame = function(mode) {
+    window.startGame = async function(mode) {
         if (!playerName) {
             showScreen('loginScreen');
             return;
@@ -1152,9 +1159,7 @@
         currentMode = mode;
         if (mode === 'unlimited') {
             loadLocalProgress();
-            if (answeredCount === 0) syncCloudPlayerStats();
-        } else {
-            // في تسديدة اليوم لا نمسح تقدم الطور المفتوح المحفوظ
+            await syncCloudPlayerStats();
         }
         choicesExpired = false;
         clearInterval(choicesTimer);
@@ -1911,6 +1916,16 @@
         showScreen('resultScreen');
         saveScoreToCloud(score);
     };
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && playerName) {
+            syncCloudPlayerStats();
+        }
+    });
+    window.addEventListener('focus', () => {
+        if (playerName) syncCloudPlayerStats();
+    });
+
 </script>
 
 
