@@ -1,7 +1,7 @@
 {
   "name": "تحدي الزاوية 90 - TOPBINZ AR",
   "short_name": "TOPBINZ AR",
-  "description": "لعبة تحدي كرة القدم العربية - 170 سؤالاً عبر 17 مستوى مع لوحة صدارة حية",
+  "description": "لعبة تحدي كرة القدم العربية - 125 سؤالاً عبر 5 مستويات مع لوحة صدارة حية",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
