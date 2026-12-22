@@ -1,4 +1,4 @@
-const CACHE_NAME = 'topbinz-ar-v6';
+const CACHE_NAME = 'topbinz-ar-v9';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
