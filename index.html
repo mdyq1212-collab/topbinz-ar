@@ -646,7 +646,7 @@
         <div class="question-meta">
             <span id="qCategory">الفئة: -</span>
             <span id="qProgress">1 / 125</span>
-            <span id="timerText">50 ثانية</span>
+            <span id="timerText">25 ثانية</span>
         </div>
         
         <div class="timer-bar">
@@ -667,8 +667,8 @@
 
         <div class="actions-row">
             
-            <button class="btn btn-secondary" onclick="showHint()">تلميح 💡</button>
-            <button class="btn btn-secondary" onclick="showChoices()">3 خيارات 🎯</button>
+            <button id="hintBtn" class="btn btn-secondary" onclick="showHint()">تلميح 💡</button>
+            <button id="choicesBtn" class="btn btn-secondary" onclick="showChoices()">3 خيارات 🎯</button>
             <button class="btn btn-secondary" onclick="skipQuestion()">تخطي ⏭ (كل 2 = -50)</button>
             <button class="btn btn-secondary" onclick="endRoundAndSave()">إنهاء وحفظ</button>
         </div>
@@ -875,10 +875,11 @@
     let streak = 0;
     let bestScore = parseInt(localStorage.getItem('topbinz_best') || '0', 10);
     let timer = null;
-    let timeLeft = 50;
+    let timeLeft = 25;
     let usedIndices = [];
     let skipCount = 0;
     let isAnswered = false;
+    let helpUsed = false;
     let nextTimeout = null;
     let choicesTimer = null;
     let choicesTimeLeft = 10;
@@ -1321,6 +1322,11 @@
         clearInterval(timer);
         clearTimeout(nextTimeout);
         isAnswered = false;
+        helpUsed = false;
+        const hBtn = document.getElementById('hintBtn');
+        const cBtn = document.getElementById('choicesBtn');
+        if (hBtn) { hBtn.style.display = ''; hBtn.disabled = false; }
+        if (cBtn) { cBtn.style.display = ''; cBtn.disabled = false; }
         document.getElementById('feedbackBox').className = 'feedback';
         document.getElementById('feedbackBox').innerText = '';
         document.getElementById('hintBox').style.display = 'none';
@@ -1368,7 +1374,7 @@
     }
 
     function startTimer() {
-        timeLeft = 50;
+        timeLeft = 25;
         const fill = document.getElementById('timerFill');
         const text = document.getElementById('timerText');
         fill.style.width = '100%';
@@ -1378,7 +1384,7 @@
         timer = setInterval(() => {
             timeLeft--;
             text.innerText = `${timeLeft} ثانية`;
-            fill.style.width = `${(timeLeft / 50) * 100}%`;
+            fill.style.width = `${(timeLeft / 25) * 100}%`;
 
             if (timeLeft <= 7) {
                 fill.style.backgroundColor = 'var(--danger)';
@@ -1561,10 +1567,17 @@
     }
 
     window.showHint = function() {
+        if (isAnswered || helpUsed) return;
+        helpUsed = true;
         const hintBox = document.getElementById('hintBox');
         const partial = getPartialHint(currentQuestion.answers);
         hintBox.innerText = `💡 تلميح: ${partial}`;
         hintBox.style.display = 'block';
+        // إخفاء زر 3 خيارات لهذا السؤال فقط
+        const cBtn = document.getElementById('choicesBtn');
+        if (cBtn) { cBtn.style.display = 'none'; cBtn.disabled = true; }
+        const hBtn = document.getElementById('hintBtn');
+        if (hBtn) { hBtn.disabled = true; }
     };
 
     // قوائم ذكية مصنفة حسب المركز ونوع الإجابة لضمان منطقية الخيارات الثلاثة
@@ -1632,7 +1645,13 @@
 
     window.showChoices = function() {
         const box = document.getElementById('choicesBox');
-        if (!currentQuestion) return;
+        if (!currentQuestion || isAnswered || helpUsed) return;
+        helpUsed = true;
+        // إخفاء زر التلميح لهذا السؤال فقط
+        const hBtn = document.getElementById('hintBtn');
+        if (hBtn) { hBtn.style.display = 'none'; hBtn.disabled = true; }
+        const cBtn = document.getElementById('choicesBtn');
+        if (cBtn) { cBtn.disabled = true; }
 
         const correctAns = currentQuestion.answers[0];
         if (Array.isArray(currentQuestion.choices) && currentQuestion.choices.length === 3) {
