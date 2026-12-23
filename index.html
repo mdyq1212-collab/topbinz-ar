@@ -883,6 +883,10 @@
     let unansweredCount = 0;
     let savedAnsweredCount = 0;
     let savedUnansweredCount = 0;
+    let hintUsedInLevel = {};
+    let choicesUsedInLevel = {};
+    const MAX_HINTS_PER_LEVEL = 2;
+    const MAX_CHOICES_PER_LEVEL = 2;
 
     document.getElementById('bestVal').innerText = bestScore;
 
@@ -901,7 +905,9 @@
             answeredCount: answeredCount,
             unansweredCount: unansweredCount,
             savedAnsweredCount: savedAnsweredCount,
-            savedUnansweredCount: savedUnansweredCount
+            savedUnansweredCount: savedUnansweredCount,
+            hintUsedInLevel: hintUsedInLevel,
+            choicesUsedInLevel: choicesUsedInLevel
         };
         localStorage.setItem(getProgressKey(), JSON.stringify(data));
     }
@@ -924,6 +930,8 @@
             unansweredCount = data.unansweredCount || 0;
             savedAnsweredCount = data.savedAnsweredCount || 0;
             savedUnansweredCount = data.savedUnansweredCount || 0;
+            hintUsedInLevel = (data.hintUsedInLevel && typeof data.hintUsedInLevel === 'object') ? data.hintUsedInLevel : {};
+            choicesUsedInLevel = (data.choicesUsedInLevel && typeof data.choicesUsedInLevel === 'object') ? data.choicesUsedInLevel : {};
             updateStats();
             return true;
         } catch (e) {
@@ -940,6 +948,18 @@
         return normalizeText(name || '').replace(/[^a-z0-9\u0600-\u06FF]/g, '_') || 'player';
     }
 
+    function mergeLevelCounters(localMap, cloudMap) {
+        const merged = { ...(localMap || {}) };
+        if (cloudMap && typeof cloudMap === 'object') {
+            Object.keys(cloudMap).forEach(k => {
+                const lv = Number(cloudMap[k] || 0);
+                const cur = Number(merged[k] || 0);
+                merged[k] = Math.max(cur, lv);
+            });
+        }
+        return merged;
+    }
+
     async function syncCloudPlayerStats() {
         if (!playerName) return;
         try {
@@ -951,6 +971,7 @@
             const cloudUnans = Number(data.unansweredCount || 0);
             const cloudBest = Number(data.bestScore || 0);
             const cloudLast = Number(data.lastScore || 0);
+            const cloudUsed = Array.isArray(data.usedIndices) ? data.usedIndices : [];
 
             if (cloudAns > answeredCount) answeredCount = cloudAns;
             if (cloudUnans > unansweredCount) unansweredCount = cloudUnans;
@@ -958,9 +979,16 @@
                 bestScore = cloudBest;
                 localStorage.setItem('topbinz_best', bestScore);
             }
-            if (score === 0 && cloudLast > 0) {
+            if (cloudLast > score) {
                 score = cloudLast;
             }
+            if (cloudUsed.length > 0) {
+                const unionSet = new Set([...usedIndices, ...cloudUsed]);
+                usedIndices = Array.from(unionSet).filter(i => Number.isInteger(i) && i >= 0 && i < QUESTIONS.length);
+            }
+            hintUsedInLevel = mergeLevelCounters(hintUsedInLevel, data.hintUsedInLevel);
+            choicesUsedInLevel = mergeLevelCounters(choicesUsedInLevel, data.choicesUsedInLevel);
+
             savedAnsweredCount = Math.max(savedAnsweredCount, cloudAns, answeredCount);
             savedUnansweredCount = Math.max(savedUnansweredCount, cloudUnans, unansweredCount);
 
@@ -1144,6 +1172,8 @@
         streak = 0;
         usedIndices = [];
         skipCount = 0;
+        hintUsedInLevel = {};
+        choicesUsedInLevel = {};
         choicesExpired = false;
         clearInterval(choicesTimer);
         updateStats();
@@ -1221,28 +1251,37 @@
 
     async function saveLiveStats() {
         if (!playerName) return;
-        const deltaAns = answeredCount - savedAnsweredCount;
-        const deltaUnans = unansweredCount - savedUnansweredCount;
-        if (deltaAns <= 0 && deltaUnans <= 0) return;
-
+        saveLocalProgress();
         try {
             const safeDocId = getPlayerDocId(playerName);
             const docRef = doc(db, "leaderboard", safeDocId);
             const snap = await getDoc(docRef);
-            const prevBest = snap.exists() ? (snap.data().bestScore || 0) : 0;
-            const prevAnswered = snap.exists() ? (snap.data().answeredCount || 0) : 0;
-            const prevUnanswered = snap.exists() ? (snap.data().unansweredCount || 0) : 0;
+            const data = snap.exists() ? snap.data() : {};
+            const prevBest = Number(data.bestScore || 0);
+            const prevAnswered = Number(data.answeredCount || 0);
+            const prevUnanswered = Number(data.unansweredCount || 0);
+            const prevUsed = Array.isArray(data.usedIndices) ? data.usedIndices : [];
+            const mergedUsed = Array.from(new Set([...prevUsed, ...usedIndices]));
+            const mergedHints = mergeLevelCounters(data.hintUsedInLevel, hintUsedInLevel);
+            const mergedChoices = mergeLevelCounters(data.choicesUsedInLevel, choicesUsedInLevel);
+
+            const nextAns = Math.max(prevAnswered, answeredCount);
+            const nextUnans = Math.max(prevUnanswered, unansweredCount);
 
             await setDoc(docRef, {
                 name: playerName,
                 bestScore: Math.max(prevBest, score, bestScore),
-                answeredCount: prevAnswered + deltaAns,
-                unansweredCount: prevUnanswered + deltaUnans,
+                lastScore: score,
+                answeredCount: nextAns,
+                unansweredCount: nextUnans,
+                usedIndices: mergedUsed,
+                hintUsedInLevel: mergedHints,
+                choicesUsedInLevel: mergedChoices,
                 updatedAt: serverTimestamp()
             }, { merge: true });
 
-            savedAnsweredCount += deltaAns;
-            savedUnansweredCount += deltaUnans;
+            savedAnsweredCount = nextAns;
+            savedUnansweredCount = nextUnans;
         } catch (err) {
             console.error("saveLiveStats error:", err);
         }
@@ -1372,10 +1411,7 @@
         clearTimeout(nextTimeout);
         isAnswered = false;
         helpUsed = false;
-        const hBtn = document.getElementById('hintBtn');
-        const cBtn = document.getElementById('choicesBtn');
-        if (hBtn) { hBtn.style.display = ''; hBtn.disabled = false; }
-        if (cBtn) { cBtn.style.display = ''; cBtn.disabled = false; }
+        updateHelpButtonsUI();
         document.getElementById('feedbackBox').className = 'feedback';
         document.getElementById('feedbackBox').innerText = '';
         document.getElementById('hintBox').style.display = 'none';
@@ -1394,54 +1430,34 @@
             currentQuestion = QUESTIONS[dayIndex];
             document.getElementById('qProgress').innerText = 'تسديدة اليوم';
         } else {
-            const currentLvlCheck = getPlayerLevel(answeredCount);
-            if (usedIndices.length >= QUESTIONS.length) {
-                if (currentLvlCheck > 1) {
-                    usedIndices = usedIndices.filter(idx => QUESTIONS[idx] && QUESTIONS[idx].level === 1);
-                } else {
-                    usedIndices = [];
-                }
-            }
             const currentLvl = getPlayerLevel(answeredCount);
-            // عزل تام: لا تظهر إلا أسئلة المستوى الحالي فقط
+            // عزل تام: لا تظهر إلا أسئلة المستوى الحالي غير المستخدمة إطلاقاً
             let candidates = [];
             for (let i = 0; i < QUESTIONS.length; i++) {
                 if (!usedIndices.includes(i) && QUESTIONS[i].level === currentLvl) {
                     candidates.push(i);
                 }
             }
+            // إذا اكتملت جميع أسئلة المستوى الحالي (25/25)، انتقل إلى أسئلة المستوى التالي غير المستخدمة بدون إعادة أسئلة المستويات السابقة
             if (candidates.length === 0) {
-                // استبعاد أسئلة المستوى الأول تماماً بعد تجاوزه
-                if (currentLvl > 1) {
+                for (let lvl = currentLvl + 1; lvl <= 5; lvl++) {
                     for (let i = 0; i < QUESTIONS.length; i++) {
-                        if (!usedIndices.includes(i) && QUESTIONS[i].level > 1) {
+                        if (!usedIndices.includes(i) && QUESTIONS[i].level === lvl) {
                             candidates.push(i);
                         }
                     }
-                } else {
-                    for (let i = 0; i < QUESTIONS.length; i++) {
-                        if (!usedIndices.includes(i)) {
-                            candidates.push(i);
-                        }
-                    }
+                    if (candidates.length > 0) break;
                 }
             }
+            // فقط إذا استنفد اللاعب جميع الـ 125 سؤالاً بالكامل نسمح ببدء دورة جديدة
             if (candidates.length === 0) {
-                // إعادة تدوير أسئلة المستوى الحالي أولاً ثم المستويات الأعلى
-                usedIndices = usedIndices.filter(idx => QUESTIONS[idx] && QUESTIONS[idx].level !== currentLvl);
-                for (let i = 0; i < QUESTIONS.length; i++) {
-                    if (!usedIndices.includes(i) && QUESTIONS[i].level === currentLvl) {
-                        candidates.push(i);
-                    }
-                }
-            }
-            if (candidates.length === 0) {
-                usedIndices = [];
-                for (let i = 0; i < QUESTIONS.length; i++) candidates.push(i);
+                endRoundAndSave('👑 مبروك! أكملت جميع الأسئلة (125/125)', 'أنهيت جميع المستويات الخمسة بنجاح! يمكنك بدء جولة جديدة من الرئيسية.');
+                return;
             }
 
             const idx = candidates[Math.floor(Math.random() * candidates.length)];
             usedIndices.push(idx);
+            saveLocalProgress();
             currentQuestion = QUESTIONS[idx];
             document.getElementById('qProgress').innerText = `المستوى ${currentLvl} | ${usedIndices.length} / ${QUESTIONS.length}`;
         }
@@ -1644,9 +1660,47 @@
         return raw.slice(0, showChars) + '...';
     }
 
+    function getRemainingHints(lvl) {
+        const used = Number(hintUsedInLevel[String(lvl)] || 0);
+        return Math.max(0, MAX_HINTS_PER_LEVEL - used);
+    }
+
+    function getRemainingChoices(lvl) {
+        const used = Number(choicesUsedInLevel[String(lvl)] || 0);
+        return Math.max(0, MAX_CHOICES_PER_LEVEL - used);
+    }
+
+    function updateHelpButtonsUI() {
+        const lvl = getPlayerLevel(answeredCount);
+        const remH = getRemainingHints(lvl);
+        const remC = getRemainingChoices(lvl);
+        const hBtn = document.getElementById('hintBtn');
+        const cBtn = document.getElementById('choicesBtn');
+        if (hBtn) {
+            hBtn.style.display = '';
+            hBtn.innerText = `تلميح 💡 (${remH}/${MAX_HINTS_PER_LEVEL})`;
+            hBtn.disabled = (remH <= 0 || isAnswered || helpUsed);
+            hBtn.style.opacity = hBtn.disabled ? '0.5' : '1';
+        }
+        if (cBtn) {
+            cBtn.style.display = '';
+            cBtn.innerText = `3 خيارات 🎯 (${remC}/${MAX_CHOICES_PER_LEVEL})`;
+            cBtn.disabled = (remC <= 0 || isAnswered || helpUsed);
+            cBtn.style.opacity = cBtn.disabled ? '0.5' : '1';
+        }
+    }
+
     window.showHint = function() {
+        const lvl = getPlayerLevel(answeredCount);
         if (isAnswered || helpUsed) return;
+        if (getRemainingHints(lvl) <= 0) {
+            updateHelpButtonsUI();
+            return;
+        }
         helpUsed = true;
+        hintUsedInLevel[String(lvl)] = Number(hintUsedInLevel[String(lvl)] || 0) + 1;
+        saveLiveStats();
+        updateHelpButtonsUI();
         const hintBox = document.getElementById('hintBox');
         const partial = getPartialHint(currentQuestion.answers);
         hintBox.innerText = `💡 تلميح: ${partial}`;
@@ -1723,8 +1777,16 @@
 
     window.showChoices = function() {
         const box = document.getElementById('choicesBox');
+        const lvl = getPlayerLevel(answeredCount);
         if (!currentQuestion || isAnswered || helpUsed) return;
+        if (getRemainingChoices(lvl) <= 0) {
+            updateHelpButtonsUI();
+            return;
+        }
         helpUsed = true;
+        choicesUsedInLevel[String(lvl)] = Number(choicesUsedInLevel[String(lvl)] || 0) + 1;
+        saveLiveStats();
+        updateHelpButtonsUI();
         // إخفاء زر التلميح لهذا السؤال فقط
         const hBtn = document.getElementById('hintBtn');
         if (hBtn) { hBtn.style.display = 'none'; hBtn.disabled = true; }
