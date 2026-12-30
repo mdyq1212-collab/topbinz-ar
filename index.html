@@ -507,6 +507,94 @@
             opacity: 0.95;
         }
 
+        .kick-stage {
+            width: 100%;
+            max-width: 260px;
+            margin: 0 auto 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: linear-gradient(180deg, #0b162c 0%, #0f291e 72%, #14532d 100%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .kick-stage svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .svg-trail {
+            stroke-dasharray: 220;
+            stroke-dashoffset: 220;
+            animation: drawTrail 0.55s ease-out forwards;
+        }
+
+        .svg-keeper-left {
+            animation: keeperDiveLeft 0.65s ease-out forwards;
+            transform-origin: 130px 62px;
+        }
+
+        .svg-keeper-right {
+            animation: keeperDiveRight 0.65s ease-out forwards;
+            transform-origin: 130px 62px;
+        }
+
+        .svg-ball-t2 { animation: ballShotT2 0.58s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+        .svg-ball-t3 { animation: ballShotT3 0.52s cubic-bezier(0.18, 0.9, 0.3, 1) forwards; }
+        .svg-ball-t4 { animation: ballShotT4 0.85s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+        .svg-ball-t5 { animation: ballShotT5 0.65s cubic-bezier(0.18, 0.9, 0.3, 1) forwards; }
+
+        .svg-spark {
+            opacity: 0;
+            transform-origin: center;
+            animation: sparkPop 0.45s 0.45s ease-out forwards;
+        }
+
+        @keyframes drawTrail {
+            to { stroke-dashoffset: 0; }
+        }
+
+        @keyframes keeperDiveLeft {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-38px, 6px) rotate(-42deg); }
+        }
+
+        @keyframes keeperDiveRight {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(38px, 6px) rotate(42deg); }
+        }
+
+        @keyframes ballShotT2 {
+            0% { transform: translate(0, 0) scale(1); }
+            60% { transform: translate(48px, -22px) scale(0.75); }
+            100% { transform: translate(68px, -34px) scale(0.6); }
+        }
+
+        @keyframes ballShotT3 {
+            0% { transform: translate(0, 0) scale(1); }
+            55% { transform: translate(52px, -46px) scale(0.74); }
+            100% { transform: translate(74px, -74px) scale(0.58); }
+        }
+
+        @keyframes ballShotT4 {
+            0% { transform: translate(0, 0) scale(1); }
+            35% { transform: translate(0, -68px) scale(0.88); }
+            70% { transform: translate(0, -76px) scale(0.7); }
+            100% { transform: translate(0, -54px) scale(0.58); }
+        }
+
+        @keyframes ballShotT5 {
+            0% { transform: translate(0, 0) scale(1); }
+            45% { transform: translate(-24px, -52px) scale(0.76); }
+            100% { transform: translate(-74px, -74px) scale(0.58); }
+        }
+
+        @keyframes sparkPop {
+            0% { opacity: 0; transform: scale(0.4); }
+            50% { opacity: 1; transform: scale(1.25); }
+            100% { opacity: 0.9; transform: scale(1); }
+        }
+
         @keyframes goalPop {
             0% { transform: scale(0.92); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
@@ -2089,6 +2177,74 @@
         return false;
     }
 
+    function renderGoalKickSVG(qLevel) {
+        const lvl = Number(qLevel || 1);
+        if (lvl < 2) return '';
+
+        let trailPath = '';
+        let trailColor = '#34d399';
+        let ballClass = 'svg-ball-t2';
+        let keeperClass = 'svg-keeper-left';
+        let sparkPos = 'cx="198" cy="64"';
+
+        if (lvl === 3) {
+            trailPath = 'M 130 98 Q 185 65 204 24';
+            trailColor = '#38bdf8';
+            ballClass = 'svg-ball-t3';
+            keeperClass = 'svg-keeper-left';
+            sparkPos = 'cx="204" cy="24"';
+        } else if (lvl === 4) {
+            trailPath = 'M 130 98 Q 130 14 130 44';
+            trailColor = '#fbbf24';
+            ballClass = 'svg-ball-t4';
+            keeperClass = 'svg-keeper-right';
+            sparkPos = 'cx="130" cy="44"';
+        } else if (lvl >= 5) {
+            trailPath = 'M 130 98 Q 95 45 56 24';
+            trailColor = '#fbbf24';
+            ballClass = 'svg-ball-t5';
+            keeperClass = 'svg-keeper-right';
+            sparkPos = 'cx="56" cy="24"';
+        } else {
+            trailPath = 'M 130 98 Q 168 82 198 64';
+        }
+
+        return `
+        <div class="kick-stage">
+            <svg viewBox="0 0 260 112" xmlns="http://www.w3.org/2000/svg">
+                <rect x="0" y="76" width="260" height="36" fill="rgba(22, 163, 74, 0.35)"/>
+                <line x1="20" y1="76" x2="240" y2="76" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+                <circle cx="130" cy="98" r="2.5" fill="#ffffff" opacity="0.8"/>
+
+                <!-- Goal Net & Frame -->
+                <rect x="42" y="14" width="176" height="62" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+                <path d="M 72 14 V 76 M 102 14 V 76 M 130 14 V 76 M 158 14 V 76 M 188 14 V 76 M 42 34 H 218 M 42 54 H 218" stroke="rgba(255,255,255,0.12)" stroke-width="0.8"/>
+                <path d="M 42 76 V 14 H 218 V 76" fill="none" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round"/>
+
+                <!-- Goalkeeper -->
+                <g class="${keeperClass}">
+                    <circle cx="130" cy="48" r="5.5" fill="#cbd5e1"/>
+                    <rect x="124" y="54" width="12" height="16" rx="4" fill="#ef4444"/>
+                    <line x1="124" y1="57" x2="115" y2="50" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="136" y1="57" x2="145" y2="50" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+                </g>
+
+                <!-- Shot Trail -->
+                <path class="svg-trail" d="${trailPath}" fill="none" stroke="${trailColor}" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 4"/>
+
+                <!-- Target Impact Spark -->
+                <circle class="svg-spark" ${sparkPos} r="10" fill="${trailColor}" opacity="0.35"/>
+                <circle class="svg-spark" ${sparkPos} r="5" fill="#ffffff" opacity="0.7"/>
+
+                <!-- Football -->
+                <g class="${ballClass}">
+                    <circle cx="130" cy="98" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+                    <polygon points="130,93 134,96 132,101 128,101 126,96" fill="#0f172a"/>
+                </g>
+            </svg>
+        </div>`;
+    }
+
     function getGoalReaction(qLevel, remTime, curStreak) {
         const lvl = Number(qLevel || 1);
         const speedTag = remTime >= 20 ? ' ⚡ تسديدة خاطفة!' : '';
@@ -2186,7 +2342,7 @@
 
             const fb = document.getElementById('feedbackBox');
             fb.className = `feedback correct ${reaction.tierClass}`;
-            const visualHtml = reaction.kickVisual ? `<div class="kick-visual">${reaction.kickVisual}</div>` : '';
+            const visualHtml = currentQuestion.level >= 2 ? renderGoalKickSVG(currentQuestion.level) : '';
             fb.innerHTML = `${visualHtml}<div class="reaction-title">${escapeHtml(reaction.title)}</div><div class="reaction-sub">الإجابة: ${escapeHtml(currentQuestion.answers[0])} (+${pointsEarned} نقطة)${escapeHtml(levelUpMsg)}</div>`;
 
             const delayMs = currentMode === 'blitz' ? (currentQuestion.level >= 3 ? 950 : 700) : reaction.delay;
@@ -2623,7 +2779,7 @@
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             let swReg = null;
-            navigator.serviceWorker.register('./sw.js?v=26', { updateViaCache: 'none' })
+            navigator.serviceWorker.register('./sw.js?v=27', { updateViaCache: 'none' })
                 .then((reg) => {
                     swReg = reg;
                     reg.update();
