@@ -1,5 +1,5 @@
-const CACHE_NAME = 'topbinz-ar-v29';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'topbinz-ar-v30';
+const ASSETS = ['./', './index.html', './reaction.html', './manifest.json'];
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
