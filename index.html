@@ -941,6 +941,8 @@
         {"level": 5, "category": "أرشيف نادر", "question": "من هو اللاعب الإنجليزي الذي سجل هاتريك في نهائي كأس العالم 1966؟", "answers": ["جيف هيرست", "هيرست", "hurst"], "choices": ["جيف هيرست", "بوبي تشارلتون", "جيمي غريفز"], "hint": "انتهت المباراة 4-2 أمام ألمانيا الغربية."}
     ];
 
+    const LEVEL_THRESHOLDS = [0, 3000, 6000, 9000, 12000];
+
     let playerName = localStorage.getItem('topbinz_player_name') || '';
     let currentMode = 'unlimited';
     let currentQuestion = null;
@@ -1365,8 +1367,6 @@
         showScreen('gameScreen');
         nextQuestion();
     };
-
-    const LEVEL_THRESHOLDS = [0, 3000, 6000, 9000, 12000];
 
     function getPlayerLevel(pts) {
         const p = Number(pts || 0);
@@ -2204,7 +2204,7 @@
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=21', { updateViaCache: 'none' })
+            navigator.serviceWorker.register('./sw.js?v=22', { updateViaCache: 'none' })
                 .then((reg) => {
                     reg.update();
                     if (reg.waiting) {
