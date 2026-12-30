@@ -1126,6 +1126,10 @@
                 gamesPlayed: 0,
                 answeredCount: 0,
                 unansweredCount: 0,
+                usedIndices: [],
+                hintUsedInLevel: {},
+                choicesUsedInLevel: {},
+                currentQuestionIndex: null,
                 updatedAt: serverTimestamp()
             }, { merge: true });
             alert(`تم تصفير بيانات اللاعب (${name}) بنجاح.`);
@@ -1149,6 +1153,10 @@
                     gamesPlayed: 0,
                     answeredCount: 0,
                     unansweredCount: 0,
+                    usedIndices: [],
+                    hintUsedInLevel: {},
+                    choicesUsedInLevel: {},
+                    currentQuestionIndex: null,
                     updatedAt: serverTimestamp()
                 }, { merge: true }));
             });
@@ -1244,9 +1252,10 @@
         showScreen('homeScreen');
     };
 
-    window.startFreshGame = function() {
+    window.startFreshGame = async function() {
         if (!confirm('هل تريد فعلاً بدء جولة جديدة من السؤال الأول؟')) return;
         clearLocalProgress();
+        currentMode = 'unlimited';
         score = 0;
         streak = 0;
         usedIndices = [];
@@ -1257,8 +1266,22 @@
         choicesExpired = false;
         clearInterval(choicesTimer);
         updateStats();
+        if (playerName) {
+            try {
+                await setDoc(doc(db, "leaderboard", getPlayerDocId(playerName)), {
+                    lastScore: 0,
+                    usedIndices: [],
+                    hintUsedInLevel: {},
+                    choicesUsedInLevel: {},
+                    currentQuestionIndex: null,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            } catch (err) {
+                console.error("startFreshGame cloud reset error:", err);
+            }
+        }
         showScreen('gameScreen');
-        nextQuestion(mode === 'unlimited');
+        nextQuestion(false);
     };
 
     window.startGame = async function(mode) {
@@ -1334,8 +1357,8 @@
         if (score > bestScore) {
             bestScore = score;
             localStorage.setItem('topbinz_best', bestScore);
-            document.getElementById('bestVal').innerText = bestScore;
         }
+        document.getElementById('bestVal').innerText = bestScore;
         updateLevelBadge(score);
         if (typeof saveLocalProgress === 'function' && currentMode === 'unlimited') {
             saveLocalProgress();
@@ -2111,7 +2134,7 @@
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=18', { updateViaCache: 'none' })
+            navigator.serviceWorker.register('./sw.js?v=19', { updateViaCache: 'none' })
                 .then((reg) => {
                     reg.update();
                     if (reg.waiting) {
