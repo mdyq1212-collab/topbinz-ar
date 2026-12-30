@@ -2204,8 +2204,10 @@
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=22', { updateViaCache: 'none' })
+            let swReg = null;
+            navigator.serviceWorker.register('./sw.js?v=23', { updateViaCache: 'none' })
                 .then((reg) => {
+                    swReg = reg;
                     reg.update();
                     if (reg.waiting) {
                         reg.waiting.postMessage({ type: 'SKIP_WAITING' });
@@ -2224,6 +2226,12 @@
                 .catch((err) => {
                     console.log('SW registration skipped:', err);
                 });
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && swReg) {
+                    swReg.update().catch(() => {});
+                }
+            });
 
             let refreshing = false;
             navigator.serviceWorker.addEventListener('controllerchange', () => {
