@@ -1,4 +1,4 @@
-const CACHE_NAME = 'topbinz-ar-v19';
+const CACHE_NAME = 'topbinz-ar-v21';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('message', (event) => {

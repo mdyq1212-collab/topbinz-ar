@@ -563,6 +563,7 @@
             <button id="adminToggleBtn" class="btn btn-secondary btn-sm" style="display: none; background:#fef3c7; color:#b45309;" onclick="openLeaderboard()">⚙️ إدارة</button>
             <button class="btn btn-secondary btn-sm" onclick="openLeaderboard()">🏆 الصدارة</button>
             <button class="btn btn-secondary btn-sm" onclick="goHome()">الرئيسية</button>
+            <button id="logoutBtn" class="btn btn-secondary btn-sm" style="display: none; background: rgba(239, 68, 68, 0.14); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35);" onclick="logoutPlayer()">🚪 خروج</button>
         </div>
     </div>
 
@@ -711,20 +712,6 @@
 </div>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-        getFirestore,
-        doc,
-        getDoc,
-        setDoc,
-        collection,
-        query,
-        orderBy,
-        limit,
-        getDocs,
-        serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
     const firebaseConfig = {
         apiKey: "AIzaSyA9QU6bD0_DFWEcqVExhzmDg507dlT95Pc",
         authDomain: "topbinz-ar.firebaseapp.com",
@@ -735,8 +722,26 @@
         measurementId: "G-3SS6D07MKK"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    let db = null;
+    let doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, serverTimestamp;
+
+    async function initFirebase() {
+        try {
+            const [{ initializeApp }, fs] = await Promise.all([
+                import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+                import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+            ]);
+            ({ doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, serverTimestamp } = fs);
+            const app = initializeApp(firebaseConfig);
+            db = fs.getFirestore(app);
+            if (playerName) {
+                syncCloudPlayerStats();
+            }
+        } catch (err) {
+            console.warn("Firebase offline or failed to load:", err);
+        }
+    }
+    initFirebase();
 
     const QUESTIONS = [
         {"level": 1, "category": "أساسيات الكرة", "question": "كم عدد الأشواط الأساسية في مباراة كرة القدم؟", "answers": ["2", "٢", "شوطان", "اثنان"], "choices": ["2", "3", "4"], "hint": "شوط أول وشوط ثاني."},
@@ -1037,7 +1042,7 @@
     }
 
     async function syncCloudPlayerStats() {
-        if (!playerName) return;
+        if (!playerName || !db) return;
         try {
             const docRef = doc(db, "leaderboard", getPlayerDocId(playerName));
             const snap = await getDoc(docRef);
@@ -1117,7 +1122,7 @@
     }
 
     window.resetSinglePlayer = async function(docId, name) {
-        if (!isAdmin()) return;
+        if (!isAdmin() || !db) return;
         if (!confirm(`هل أنت متأكد من تصفير جميع أرقام وإجابات اللاعب (${name})؟`)) return;
         try {
             await setDoc(doc(db, "leaderboard", docId), {
@@ -1141,7 +1146,7 @@
     };
 
     window.resetAllPlayers = async function() {
-        if (!isAdmin()) return;
+        if (!isAdmin() || !db) return;
         if (!confirm('تحذير: سيتم تصفير أرقام وإجابات جميع اللاعبين في لوحة الصدارة! هل تريد المتابعة؟')) return;
         try {
             const snapshot = await getDocs(collection(db, "leaderboard"));
@@ -1175,6 +1180,8 @@
     if (playerName) {
         document.getElementById('displayPlayerName').innerText = playerName;
         document.getElementById('playerBar').style.display = 'flex';
+        const lBtn = document.getElementById('logoutBtn');
+        if (lBtn) lBtn.style.display = 'inline-block';
         loadLocalProgress();
         updateUnlimitedButtonLabel();
         const rBtn = document.getElementById('restartFromZeroBtn');
@@ -1209,6 +1216,47 @@
         showScreen('loginScreen');
     };
 
+    window.logoutPlayer = function() {
+        clearInterval(timer);
+        clearTimeout(nextTimeout);
+        clearInterval(choicesTimer);
+        const ct = document.getElementById('choicesTimerText'); if (ct) ct.style.display = 'none';
+        choicesExpired = false;
+        if (playerName) saveLocalProgress();
+
+        playerName = '';
+        localStorage.removeItem('topbinz_player_name');
+        localStorage.setItem('topbinz_best', '0');
+        sessionStorage.removeItem('topbinz_admin_auth');
+
+        score = 0;
+        streak = 0;
+        bestScore = 0;
+        usedIndices = [];
+        skipCount = 0;
+        answeredCount = 0;
+        unansweredCount = 0;
+        savedAnsweredCount = 0;
+        savedUnansweredCount = 0;
+        hintUsedInLevel = {};
+        choicesUsedInLevel = {};
+        currentQuestionIndex = null;
+
+        document.getElementById('playerBar').style.display = 'none';
+        const lBtn = document.getElementById('logoutBtn');
+        if (lBtn) lBtn.style.display = 'none';
+        const rBtn = document.getElementById('restartFromZeroBtn');
+        if (rBtn) rBtn.style.display = 'none';
+        updateAdminUI();
+        updateStats();
+        const nameInput = document.getElementById('playerNameInput');
+        if (nameInput) {
+            nameInput.value = '';
+            nameInput.focus();
+        }
+        showScreen('loginScreen');
+    };
+
     window.savePlayerName = function() {
         const val = document.getElementById('playerNameInput').value.trim();
         if (!val) return;
@@ -1224,8 +1272,25 @@
         }
         playerName = val;
         localStorage.setItem('topbinz_player_name', playerName);
+        score = 0;
+        streak = 0;
+        bestScore = 0;
+        usedIndices = [];
+        skipCount = 0;
+        answeredCount = 0;
+        unansweredCount = 0;
+        savedAnsweredCount = 0;
+        savedUnansweredCount = 0;
+        hintUsedInLevel = {};
+        choicesUsedInLevel = {};
+        currentQuestionIndex = null;
+        localStorage.setItem('topbinz_best', '0');
+
         document.getElementById('displayPlayerName').innerText = playerName;
         document.getElementById('playerBar').style.display = 'flex';
+        const lBtn = document.getElementById('logoutBtn');
+        if (lBtn) lBtn.style.display = 'inline-block';
+        updateStats();
         loadLocalProgress();
         updateUnlimitedButtonLabel();
         const rBtn = document.getElementById('restartFromZeroBtn');
@@ -1266,7 +1331,7 @@
         choicesExpired = false;
         clearInterval(choicesTimer);
         updateStats();
-        if (playerName) {
+        if (playerName && db) {
             try {
                 await setDoc(doc(db, "leaderboard", getPlayerDocId(playerName)), {
                     lastScore: 0,
@@ -1368,6 +1433,7 @@
     async function saveLiveStats() {
         if (!playerName) return;
         saveLocalProgress();
+        if (!db) return;
         try {
             const safeDocId = getPlayerDocId(playerName);
             const docRef = doc(db, "leaderboard", safeDocId);
@@ -1406,7 +1472,7 @@
 
     async function saveScoreToCloud(roundScore) {
         const statusEl = document.getElementById('syncStatus');
-        if (!playerName || (roundScore <= 0 && answeredCount === 0 && unansweredCount === 0)) return;
+        if (!playerName || !db || (roundScore <= 0 && answeredCount === 0 && unansweredCount === 0)) return;
         statusEl.style.color = '#0ea5e9';
         statusEl.innerText = 'جاري حفظ النتيجة في السحابة...';
 
@@ -1459,6 +1525,10 @@
 
     window.loadLeaderboard = async function() {
         const listEl = document.getElementById('leaderboardList');
+        if (!db) {
+            listEl.innerHTML = '<p style="text-align: center; color: #ef4444; padding: 20px;">تعذر الاتصال بقاعدة البيانات حالياً (تأكد من الاتصال بالإنترنت).</p>';
+            return;
+        }
         listEl.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 20px;">جاري تحميل النتائج...</p>';
         try {
             const q = query(collection(db, "leaderboard"), orderBy("bestScore", "desc"), limit(100));
@@ -2134,7 +2204,7 @@
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js?v=19', { updateViaCache: 'none' })
+            navigator.serviceWorker.register('./sw.js?v=21', { updateViaCache: 'none' })
                 .then((reg) => {
                     reg.update();
                     if (reg.waiting) {
