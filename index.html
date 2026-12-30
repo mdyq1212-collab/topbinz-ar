@@ -464,6 +464,13 @@
             animation: goalPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        .feedback.correct.tier-2 {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.22));
+            border-color: rgba(52, 211, 153, 0.7);
+            color: #d1fae5;
+            box-shadow: 0 0 14px rgba(16, 185, 129, 0.22);
+        }
+
         .feedback.correct.tier-3 {
             background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.22));
             border-color: rgba(56, 189, 248, 0.65);
@@ -2115,9 +2122,9 @@
         if (lvl === 2) {
             return {
                 tierClass: 'tier-2',
-                kickVisual: '',
-                title: `🎯 تسديدة متقنة في الزاوية!${extra}`,
-                delay: 1450
+                kickVisual: '🎯⚽💨🥅',
+                title: `🥅 ركلة جزاء متقنة في الزاوية!${extra}`,
+                delay: 1500
             };
         }
         return {
@@ -2616,7 +2623,7 @@
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             let swReg = null;
-            navigator.serviceWorker.register('./sw.js?v=25', { updateViaCache: 'none' })
+            navigator.serviceWorker.register('./sw.js?v=26', { updateViaCache: 'none' })
                 .then((reg) => {
                     swReg = reg;
                     reg.update();
