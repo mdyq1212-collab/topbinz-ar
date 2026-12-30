@@ -682,6 +682,126 @@
             font-size: 1rem;
         }
 
+        .goal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at center, rgba(8, 22, 52, 0.96) 0%, rgba(2, 6, 23, 0.99) 100%);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            animation: overlayFadeIn 0.25s ease-out;
+        }
+
+        .goal-overlay.active {
+            display: flex;
+        }
+
+        .goal-overlay-card {
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .goal-overlay-badge {
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-weight: 900;
+            font-size: 1rem;
+            background: rgba(16, 185, 129, 0.22);
+            border: 1.5px solid rgba(52, 211, 153, 0.7);
+            color: #d1fae5;
+        }
+
+        .goal-overlay.tier-3 .goal-overlay-badge {
+            background: rgba(56, 189, 248, 0.22);
+            border-color: #38bdf8;
+            color: #e0f2fe;
+        }
+
+        .goal-overlay.tier-4 .goal-overlay-badge,
+        .goal-overlay.tier-5 .goal-overlay-badge {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(217, 119, 6, 0.3));
+            border-color: #fbbf24;
+            color: #fef3c7;
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.45);
+        }
+
+        .goal-pitch-wrap {
+            width: 100%;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+            background: linear-gradient(180deg, #061329 0%, #0b3b24 30%, #14532d 100%);
+        }
+
+        .goal-pitch-wrap svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .goal-overlay-title {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+        }
+
+        .goal-overlay-sub {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        @keyframes overlayFadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes pitchBallT1 {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(12px, -68px) scale(0.68); }
+        }
+
+        @keyframes pitchBallT2 {
+            0% { transform: translate(0, 0) scale(1); }
+            60% { transform: translate(44px, -54px) scale(0.8); }
+            100% { transform: translate(68px, -100px) scale(0.64); }
+        }
+
+        @keyframes pitchBallT3 {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(55px, -85px) scale(0.82); }
+            100% { transform: translate(76px, -148px) scale(0.6); }
+        }
+
+        @keyframes pitchBallT4 {
+            0% { transform: translate(0, 0) scale(1); }
+            45% { transform: translate(0, -145px) scale(1.15); }
+            100% { transform: translate(0, -172px) scale(0.6); }
+        }
+
+        @keyframes pitchBallT5 {
+            0% { transform: translate(0, 0) scale(1); }
+            45% { transform: translate(-52px, -110px) scale(0.88); }
+            100% { transform: translate(-76px, -214px) scale(0.58); }
+        }
+
+        .pitch-ball-t1 { animation: pitchBallT1 0.55s ease-out forwards; }
+        .pitch-ball-t2 { animation: pitchBallT2 0.65s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+        .pitch-ball-t3 { animation: pitchBallT3 0.72s cubic-bezier(0.18, 0.9, 0.3, 1) forwards; }
+        .pitch-ball-t4 { animation: pitchBallT4 0.95s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+        .pitch-ball-t5 { animation: pitchBallT5 0.85s cubic-bezier(0.18, 0.9, 0.3, 1) forwards; }
+
         .result-box {
             text-align: center;
             padding: 18px 0;
@@ -824,7 +944,7 @@
 
     <!-- الشاشة الرئيسية -->
     <div id="homeScreen" class="screen">
-        <p style="margin-bottom: 14px; color: var(--text-muted); font-weight: 600;">اختر طور اللعب (195 سؤالاً متدرج الصعوبة عبر 5 مستويات 👑):</p>
+        <p style="margin-bottom: 14px; color: var(--text-muted); font-weight: 600;">اختر طور اللعب (205 أسئلة متدرجة الصعوبة عبر 5 مستويات 👑):</p>
         
         <button class="mode-btn" onclick="startGame('daily')">
             <div>
@@ -879,6 +999,14 @@
             <button class="cat-chip-btn" style="grid-column: span 2;" onclick="startCategoryMode('clubs')">🏟️ الأندية والملاعب والمدربون</button>
         </div>
 
+        <button class="mode-btn" onclick="startGame('topbinz')">
+            <div>
+                <div class="mode-title">🎯 تحدي الإجابات النادرة (Top Binz)</div>
+                <div class="mode-desc">أسئلة متعددة الإجابات — كلما كانت إجابتك أندر زادت المسافة والمدافعون والنقاط</div>
+            </div>
+            <span class="badge gold">حصري 👑</span>
+        </button>
+
         <button class="mode-btn" onclick="openLeaderboard()">
             <div>
                 <div class="mode-title">لوحة الصدارة الحية 🏆</div>
@@ -892,7 +1020,7 @@
     <div id="gameScreen" class="screen">
         <div class="question-meta">
             <span id="qCategory">الفئة: -</span>
-            <span id="qProgress">1 / 195</span>
+            <span id="qProgress">1 / 205</span>
             <span id="timerText">25 ثانية</span>
         </div>
         
@@ -955,6 +1083,8 @@
         </div>
     </div>
 </div>
+
+<div id="goalOverlay" class="goal-overlay"></div>
 
 <script type="module">
     const firebaseConfig = {
@@ -1183,7 +1313,73 @@
         {"level": 5, "category": "أرشيف نادر", "question": "من هو اللاعب الإيطالي الذي فاز بالكرة الذهبية عام 1982 وتُوج هدافاً للمونديال؟", "answers": ["باولو روسي", "روسي", "paolo rossi"], "choices": ["باولو روسي", "ألتوبيلي", "تارديلي"], "hint": "سجل هاتريك تاريخي أمام البرازيل."},
         {"level": 5, "category": "أرشيف نادر", "question": "أي منتخب فاز بأول نسخة من كأس الأمم الأوروبية عام 1960؟", "answers": ["الاتحاد السوفيتي", "روسيا", "soviet union"], "choices": ["الاتحاد السوفيتي", "يوغوسلافيا", "فرنسا"], "hint": "فاز على يوغوسلافيا 2-1 في باريس."},
         {"level": 5, "category": "أرشيف نادر", "question": "من هو اللاعب الدنماركي الذي فاز بالكرة الذهبية عام 1977؟", "answers": ["آلان سيمونسن", "سيمونسن", "simonsen"], "choices": ["آلان سيمونسن", "مايكل لاودروب", "بريبن إلكيير"], "hint": "لعب لبوروسيا مونشنغلادباخ وبرشلونة."},
-        {"level": 5, "category": "أرشيف نادر", "question": "من هو اللاعب الإنجليزي الذي سجل هاتريك في نهائي كأس العالم 1966؟", "answers": ["جيف هيرست", "هيرست", "hurst"], "choices": ["جيف هيرست", "بوبي تشارلتون", "جيمي غريفز"], "hint": "انتهت المباراة 4-2 أمام ألمانيا الغربية."}
+        {"level": 5, "category": "أرشيف نادر", "question": "من هو اللاعب الإنجليزي الذي سجل هاتريك في نهائي كأس العالم 1966؟", "answers": ["جيف هيرست", "هيرست", "hurst"], "choices": ["جيف هيرست", "بوبي تشارلتون", "جيمي غريفز"], "hint": "انتهت المباراة 4-2 أمام ألمانيا الغربية."},
+        {"level": 1, "category": "إجابات متعددة", "question": "اذكر لاعباً فاز بجائزة الكرة الذهبية (كلما كان اختيارك أندر وأصعب زاد جمال الهدف ونقاطه!)", "answers": ["ميسي", "ليونيل ميسي", "كريستيانو رونالدو", "بنزيما", "مودريتش", "كاكا", "ياشين"], "choices": ["ميسي", "نيمار", "بوفون"], "hint": "من ميسي ورونالدو (سهل) إلى كاكا ونيدفيد (صعب) إلى ليف ياشين وأوزيبيو (أسطوري).", "multiAnswers": [
+            {"tier": 1, "names": ["ميسي", "ليونيل ميسي", "messi", "كريستيانو رونالدو", "رونالدو", "cristiano ronaldo"]},
+            {"tier": 2, "names": ["بنزيما", "كريم بنزيما", "benzema", "مودريتش", "لوكا مودريتش", "modric", "رودري", "rodri"]},
+            {"tier": 3, "names": ["كاكا", "kaka", "نيدفيد", "بافيل نيدفيد", "nedved", "شيفتشينكو", "shevchenko", "كانافارو", "cannavaro", "مايكل أوين", "أوين", "owen", "رونالدينيو", "ronaldinho", "زيدان", "زين الدين زيدان", "zidane"]},
+            {"tier": 4, "names": ["ريفالدو", "rivaldo", "لويس فيغو", "فيغو", "figo", "جورج ويا", "ويا", "weah", "روبرتو باجيو", "باجيو", "baggio", "فان باستن", "van basten", "رود خوليت", "خوليت", "gullit", "لوثار ماتيوس", "ماتيوس", "matthaus", "بلاتيني", "platini"]},
+            {"tier": 5, "names": ["ليف ياشين", "ياشين", "yashin", "أوزيبيو", "eusebio", "جياني ريفيرا", "ريفيرا", "rivera", "دينيس لو", "denis law", "بوبي تشارلتون", "تشارلتون", "charlton", "يوهان كرويف", "كرويف", "cruyff", "بيكنباور", "beckenbauer", "باولو روسي", "rossi", "آلان سيمونسن", "سيمونسن", "simonsen", "دي ستيفانو", "di stefano"]}
+        ]},
+        {"level": 1, "category": "إجابات متعددة", "question": "اذكر منتخباً فاز بكأس العالم (اختر منتخباً أندر لرياكشن أصعب!)", "answers": ["البرازيل", "الأرجنتين", "فرنسا", "ألمانيا", "إيطاليا", "إسبانيا", "إنجلترا", "الأوروغواي"], "choices": ["البرازيل", "هولندا", "البرتغال"], "hint": "فازت 8 منتخبات فقط بكأس العالم عبر التاريخ.", "multiAnswers": [
+            {"tier": 1, "names": ["البرازيل", "brazil", "الأرجنتين", "الارجنتين", "argentina", "فرنسا", "france"]},
+            {"tier": 2, "names": ["ألمانيا", "المانيا", "germany", "ألمانيا الغربية", "إيطاليا", "ايطاليا", "italy", "إسبانيا", "اسبانيا", "spain"]},
+            {"tier": 3, "names": ["إنجلترا", "انجلترا", "england"]},
+            {"tier": 4, "names": ["الأوروغواي", "اوروغواي", "uruguay"]}
+        ]},
+        {"level": 2, "category": "إجابات متعددة", "question": "اذكر نادياً تُوج بلقب دوري أبطال أوروبا (الأبطال الأقل شهرة يمنحون تسديدة أبعد!)", "answers": ["ريال مدريد", "برشلونة", "بايرن ميونخ", "ليفربول", "ميلان", "نوتنغهام فورست", "سلتيك"], "choices": ["ميلان", "أرسنال", "باريس سان جيرمان"], "hint": "من ريال مدريد وليفربول (سهل) إلى بورتو وأياكس (صعب) إلى سلتيك وفينورد وستيوا بوخارست (أسطوري).", "multiAnswers": [
+            {"tier": 1, "names": ["ريال مدريد", "الريال", "real madrid", "برشلونة", "barcelona", "بايرن ميونخ", "بايرن", "bayern", "ليفربول", "liverpool"]},
+            {"tier": 2, "names": ["ميلان", "ac milan", "انتر ميلان", "إنتر ميلان", "inter", "مانشستر يونايتد", "يونايتد", "man united", "تشيلسي", "chelsea", "مانشستر سيتي", "سيتي", "man city"]},
+            {"tier": 3, "names": ["يوفنتوس", "اليوفي", "juventus", "أياكس", "اياكس", "ajax", "بورتو", "porto", "بوروسيا دورتموند", "دورتموند", "dortmund", "بنفيكا", "benfica"]},
+            {"tier": 4, "names": ["مارسيليا", "marseille", "أستون فيلا", "استون فيلا", "aston villa", "هامبورغ", "hamburg", "آيندهوفن", "psv"]},
+            {"tier": 5, "names": ["نوتنغهام فورست", "نوتنغهام", "nottingham forest", "سلتيك", "سيلتيك", "celtic", "فينورد", "فاينورد", "feyenoord", "النجم الأحمر", "red star", "ستيوا بوخارست", "steaua"]}
+        ]},
+        {"level": 2, "category": "إجابات متعددة", "question": "اذكر نادياً إنجليزياً فاز بالدوري الإنجليزي الممتاز (البريميرليغ منذ 1992)", "answers": ["مانشستر يونايتد", "مانشستر سيتي", "ليفربول", "تشيلسي", "أرسنال", "ليستر سيتي", "بلاكبيرن روفرز"], "choices": ["ليستر سيتي", "توتنهام", "نيوكاسل"], "hint": "فازت 7 أندية فقط منذ 1992، أصعبها ليستر سيتي وبلاكبيرن.", "multiAnswers": [
+            {"tier": 1, "names": ["مانشستر يونايتد", "يونايتد", "man united", "مانشستر سيتي", "سيتي", "man city", "ليفربول", "liverpool"]},
+            {"tier": 2, "names": ["تشيلسي", "chelsea", "أرسنال", "ارسنال", "arsenal"]},
+            {"tier": 3, "names": ["ليستر سيتي", "ليستر", "leicester"]},
+            {"tier": 4, "names": ["بلاكبيرن روفرز", "بلاكبيرن", "blackburn"]}
+        ]},
+        {"level": 3, "category": "إجابات متعددة", "question": "اذكر لاعباً لعب لريال مدريد وبرشلونة معاً", "answers": ["لويس فيغو", "رونالدو", "لويس إنريكي", "صامويل إيتو", "مايكل لاودروب"], "choices": ["لويس فيغو", "تشافي", "كاسياس"], "hint": "من فيغو ورونالدو الظاهرة (متوسط) إلى إنريكي وإيتو (صعب) إلى لاودروب وهاجي وشوستر (أسطوري).", "multiAnswers": [
+            {"tier": 2, "names": ["لويس فيغو", "فيغو", "figo", "رونالدو", "رونالدو الظاهرة", "ronaldo"]},
+            {"tier": 3, "names": ["لويس إنريكي", "إنريكي", "luis enrique", "صامويل إيتو", "إيتو", "etoo"]},
+            {"tier": 4, "names": ["مايكل لاودروب", "لاودروب", "laudrup", "غورغي هاجي", "هاجي", "hagi", "خافيير سافيولا", "سافيولا", "saviola"]},
+            {"tier": 5, "names": ["بيرند شوستر", "شوستر", "schuster", "روبرت بروسينيتشكي", "بروسينيتشكي", "prosinecki", "ألفونسو بيريز"]}
+        ]},
+        {"level": 3, "category": "إجابات متعددة", "question": "اذكر مدرباً فاز بدوري أبطال أوروبا", "answers": ["أنشيلوتي", "غوارديولا", "زيدان", "كلوب", "مورينيو", "فيرغسون", "إرنست هابل"], "choices": ["أنشيلوتي", "أرتيتا", "سيميوني"], "hint": "من أنشيلوتي وزيدان (سهل) إلى هاينكس وديل بوسكي (صعب) إلى هابل وبراين كلوف وهيريرا (أسطوري).", "multiAnswers": [
+            {"tier": 1, "names": ["أنشيلوتي", "كارلو أنشيلوتي", "ancelotti", "غوارديولا", "بيب غوارديولا", "guardiola", "زيدان", "زين الدين زيدان", "zidane"]},
+            {"tier": 2, "names": ["كلوب", "يورغن كلوب", "klopp", "مورينيو", "جوزيه مورينيو", "mourinho", "لويس إنريكي", "إنريكي", "luis enrique"]},
+            {"tier": 3, "names": ["فيرغسون", "أليكس فيرغسون", "ferguson", "توخيل", "توماس توخيل", "tuchel", "هاينكس", "يوب هاينكس", "heynckes", "ديل بوسكي", "del bosque", "دي ماتيو"]},
+            {"tier": 4, "names": ["فان خال", "لويس فان خال", "van gaal", "بينيتيز", "رافا بينيتيز", "benitez", "هيتسفيلد", "hitzfeld", "أريغو ساكي", "ساكي", "sacchi", "كابيلو", "capello", "ريكارد"]},
+            {"tier": 5, "names": ["إرنست هابل", "هابل", "happel", "براين كلوف", "كلوف", "clough", "هيلينيو هيريرا", "هيريرا", "herrera", "تراباتوني", "trapattoni", "شتيفان كوفاتش", "كوفاتش"]}
+        ]},
+        {"level": 3, "category": "إجابات متعددة", "question": "اذكر منتخباً فاز بكأس الأمم الأوروبية (اليورو)", "answers": ["إسبانيا", "ألمانيا", "إيطاليا", "فرنسا", "البرتغال", "هولندا", "الدنمارك", "اليونان"], "choices": ["البرتغال", "إنجلترا", "بلجيكا"], "hint": "من إسبانيا وفرنسا (سهل) إلى هولندا (صعب) إلى الدنمارك واليونان والاتحاد السوفيتي (أسطوري).", "multiAnswers": [
+            {"tier": 1, "names": ["إسبانيا", "اسبانيا", "spain", "ألمانيا", "المانيا", "germany", "ألمانيا الغربية", "إيطاليا", "ايطاليا", "italy", "فرنسا", "france"]},
+            {"tier": 2, "names": ["البرتغال", "portugal"]},
+            {"tier": 3, "names": ["هولندا", "netherlands", "holland"]},
+            {"tier": 4, "names": ["الدنمارك", "denmark", "اليونان", "greece"]},
+            {"tier": 5, "names": ["الاتحاد السوفيتي", "روسيا", "soviet union", "تشيكوسلوفاكيا", "التشيك"]}
+        ]},
+        {"level": 4, "category": "إجابات متعددة", "question": "اذكر نادياً عربياً فاز بدوري أبطال أفريقيا", "answers": ["الأهلي", "الزمالك", "الترجي", "الوداد", "الرجاء", "النجم الساحلي", "وفاق سطيف"], "choices": ["الترجي", "الهلال", "النصر"], "hint": "من الأهلي والزمالك (سهل) إلى الترجي والوداد والرجاء (متوسط) إلى النجم الساحلي ووفاق سطيف وشبيبة القبائل (صعب/خبير).", "multiAnswers": [
+            {"tier": 1, "names": ["الأهلي", "الاهلي", "الأهلي المصري", "al ahly", "الزمالك", "zamalek"]},
+            {"tier": 2, "names": ["الترجي", "esperance", "الوداد", "wydad", "الرجاء", "raja"]},
+            {"tier": 3, "names": ["النجم الساحلي", "وفاق سطيف", "شبيبة القبائل"]},
+            {"tier": 4, "names": ["الإسماعيلي", "الاسماعيلي", "مولودية الجزائر", "الجيش الملكي"]}
+        ]},
+        {"level": 4, "category": "إجابات متعددة", "question": "اذكر لاعباً سجل في نهائي كأس العالم", "answers": ["ميسي", "مبابي", "زيدان", "رونالدو", "إنييستا", "غوتزه", "جيف هيرست", "بوشكاش"], "choices": ["مبابي", "هالاند", "ليفاندوفسكي"], "hint": "من ميسي ومبابي (سهل) إلى إنييستا وغوتزه (صعب) إلى هيرست وبوشكاش وجيرزينيو (أسطوري).", "multiAnswers": [
+            {"tier": 1, "names": ["ميسي", "ليونيل ميسي", "messi", "مبابي", "كيليان مبابي", "mbappe"]},
+            {"tier": 2, "names": ["زيدان", "زين الدين زيدان", "zidane", "رونالدو", "رونالدو الظاهرة", "ronaldo", "إنييستا", "أندريس إنييستا", "iniesta"]},
+            {"tier": 3, "names": ["دي ماريا", "غوتزه", "ماريو غوتزه", "gotze", "غريزمان", "بوغبا", "فان برونكهورست"]},
+            {"tier": 4, "names": ["بيليه", "pele", "بوشكاش", "puskas", "جيف هيرست", "هيرست", "hurst", "ماتيراتزي", "ماريو كيمبس", "كيمبس"]},
+            {"tier": 5, "names": ["جارزينيو", "jairzinho", "جيرد مولر", "مولر", "muller", "رومانيدجي", "شيايفينو", "فريتس فالتر"]}
+        ]},
+        {"level": 5, "category": "إجابات متعددة", "question": "اذكر منتخباً فاز بكأس أمم أفريقيا", "answers": ["مصر", "المغرب", "الجزائر", "السنغال", "تونس", "الكاميرون", "نيجيريا", "زامبيا"], "choices": ["السنغال", "ليبيا", "موريتانيا"], "hint": "من مصر والمغرب (سهل) إلى نيجيريا وساحل العاج وغانا (صعب) إلى زامبيا وإثيوبيا والسودان (أسطوري).", "multiAnswers": [
+            {"tier": 1, "names": ["مصر", "egypt", "المغرب", "morocco"]},
+            {"tier": 2, "names": ["الجزائر", "algeria", "السنغال", "senegal", "تونس", "tunisia", "الكاميرون", "cameroon"]},
+            {"tier": 3, "names": ["نيجيريا", "nigeria", "ساحل العاج", "كوت ديفوار", "غانا", "ghana"]},
+            {"tier": 4, "names": ["جنوب أفريقيا", "زامبيا", "zambia", "الكونغو", "الكونغو الديمقراطية"]},
+            {"tier": 5, "names": ["السودان", "sudan", "إثيوبيا", "اثيوبيا", "ethiopia"]}
+        ]}
     ];
 
     const LEVEL_THRESHOLDS = [0, 3000, 6000, 9000, 12000];
@@ -2012,6 +2208,20 @@
             categoryUsed.push(idx);
             currentQuestion = QUESTIONS[idx];
             document.getElementById('qProgress').innerText = `🏆 ${categoryUsed.length} / ${maxRound}`;
+        } else if (currentMode === 'topbinz') {
+            const multiIndices = [];
+            for (let i = 0; i < QUESTIONS.length; i++) {
+                if (Array.isArray(QUESTIONS[i].multiAnswers)) multiIndices.push(i);
+            }
+            const remaining = multiIndices.filter(i => !categoryUsed.includes(i));
+            if (remaining.length === 0) {
+                endRoundAndSave('🎯 أنهيت تحدي الإجابات النادرة!', `أجبت عن جميع الأسئلة الـ ${multiIndices.length} وسجلت ${score} نقطة.`);
+                return;
+            }
+            const idx = remaining[Math.floor(Math.random() * remaining.length)];
+            categoryUsed.push(idx);
+            currentQuestion = QUESTIONS[idx];
+            document.getElementById('qProgress').innerText = `🎯 ${categoryUsed.length} / ${multiIndices.length}`;
         } else {
             const currentLvl = getPlayerLevel(score);
             // عزل تام: لا تظهر إلا أسئلة المستوى الحالي غير المستخدمة إطلاقاً
@@ -2178,68 +2388,109 @@
     }
 
     function renderGoalKickSVG(qLevel) {
-        const lvl = Number(qLevel || 1);
-        if (lvl < 2) return '';
-
-        let trailPath = '';
-        let trailColor = '#34d399';
-        let ballClass = 'svg-ball-t2';
-        let keeperClass = 'svg-keeper-left';
-        let sparkPos = 'cx="198" cy="64"';
-
-        if (lvl === 3) {
-            trailPath = 'M 130 98 Q 185 65 204 24';
-            trailColor = '#38bdf8';
-            ballClass = 'svg-ball-t3';
-            keeperClass = 'svg-keeper-left';
-            sparkPos = 'cx="204" cy="24"';
-        } else if (lvl === 4) {
-            trailPath = 'M 130 98 Q 130 14 130 44';
-            trailColor = '#fbbf24';
-            ballClass = 'svg-ball-t4';
-            keeperClass = 'svg-keeper-right';
-            sparkPos = 'cx="130" cy="44"';
-        } else if (lvl >= 5) {
-            trailPath = 'M 130 98 Q 95 45 56 24';
-            trailColor = '#fbbf24';
-            ballClass = 'svg-ball-t5';
-            keeperClass = 'svg-keeper-right';
-            sparkPos = 'cx="56" cy="24"';
-        } else {
-            trailPath = 'M 130 98 Q 168 82 198 64';
-        }
+        const lvl = Math.min(5, Math.max(1, Number(qLevel || 1)));
+        const configs = {
+            1: {
+                strikerY: 144,
+                trailPath: 'M 140 144 L 152 76',
+                trailColor: '#34d399',
+                ballClass: 'pitch-ball-t1',
+                keeperClass: 'svg-keeper-left',
+                sparkPos: 'cx="152" cy="76"',
+                defenders: []
+            },
+            2: {
+                strikerY: 176,
+                trailPath: 'M 140 176 Q 180 128 208 76',
+                trailColor: '#34d399',
+                ballClass: 'pitch-ball-t2',
+                keeperClass: 'svg-keeper-left',
+                sparkPos: 'cx="208" cy="76"',
+                defenders: [[98, 128], [182, 134]]
+            },
+            3: {
+                strikerY: 204,
+                trailPath: 'M 140 204 Q 198 130 216 56',
+                trailColor: '#38bdf8',
+                ballClass: 'pitch-ball-t3',
+                keeperClass: 'svg-keeper-left',
+                sparkPos: 'cx="216" cy="56"',
+                defenders: [[124, 140], [140, 140], [156, 140]]
+            },
+            4: {
+                strikerY: 230,
+                trailPath: 'M 140 230 Q 140 96 140 58',
+                trailColor: '#fbbf24',
+                ballClass: 'pitch-ball-t4',
+                keeperClass: 'svg-keeper-right',
+                sparkPos: 'cx="140" cy="58"',
+                defenders: [[90, 142], [116, 166], [142, 152], [168, 166], [192, 142]]
+            },
+            5: {
+                strikerY: 266,
+                trailPath: 'M 140 266 Q 74 166 64 52',
+                trailColor: '#fbbf24',
+                ballClass: 'pitch-ball-t5',
+                keeperClass: 'svg-keeper-right',
+                sparkPos: 'cx="64" cy="52"',
+                defenders: [[82, 138], [112, 152], [140, 136], [168, 152], [198, 138], [105, 198], [172, 202]]
+            }
+        };
+        const cfg = configs[lvl];
+        const defendersSvg = cfg.defenders.map(([dx, dy]) => `
+            <g>
+                <ellipse cx="${dx}" cy="${dy + 12}" rx="7" ry="2.5" fill="rgba(0,0,0,0.35)"/>
+                <circle cx="${dx}" cy="${dy - 6}" r="4.5" fill="#e2e8f0"/>
+                <rect x="${dx - 5}" y="${dy - 1}" width="10" height="12" rx="3" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1"/>
+            </g>
+        `).join('');
 
         return `
-        <div class="kick-stage">
-            <svg viewBox="0 0 260 112" xmlns="http://www.w3.org/2000/svg">
-                <rect x="0" y="76" width="260" height="36" fill="rgba(22, 163, 74, 0.35)"/>
-                <line x1="20" y1="76" x2="240" y2="76" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
-                <circle cx="130" cy="98" r="2.5" fill="#ffffff" opacity="0.8"/>
+        <div class="goal-pitch-wrap">
+            <svg viewBox="0 0 280 295" xmlns="http://www.w3.org/2000/svg">
+                <!-- Pitch Stripes & Penalty Area -->
+                <rect x="0" y="88" width="280" height="207" fill="#15803d"/>
+                <rect x="0" y="130" width="280" height="42" fill="rgba(22, 163, 74, 0.45)"/>
+                <rect x="0" y="214" width="280" height="42" fill="rgba(22, 163, 74, 0.45)"/>
+                <line x1="16" y1="88" x2="264" y2="88" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+                <rect x="46" y="88" width="188" height="82" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+                <rect x="90" y="88" width="100" height="34" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
+                <circle cx="140" cy="146" r="2.2" fill="rgba(255,255,255,0.75)"/>
 
                 <!-- Goal Net & Frame -->
-                <rect x="42" y="14" width="176" height="62" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-                <path d="M 72 14 V 76 M 102 14 V 76 M 130 14 V 76 M 158 14 V 76 M 188 14 V 76 M 42 34 H 218 M 42 54 H 218" stroke="rgba(255,255,255,0.12)" stroke-width="0.8"/>
-                <path d="M 42 76 V 14 H 218 V 76" fill="none" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round"/>
+                <rect x="48" y="34" width="184" height="54" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+                <path d="M 78 34 V 88 M 109 34 V 88 M 140 34 V 88 M 171 34 V 88 M 202 34 V 88 M 48 52 H 232 M 48 70 H 232" stroke="rgba(255,255,255,0.14)" stroke-width="0.9"/>
+                <path d="M 48 88 V 34 H 232 V 88" fill="none" stroke="#f8fafc" stroke-width="3.5" stroke-linejoin="round"/>
 
                 <!-- Goalkeeper -->
-                <g class="${keeperClass}">
-                    <circle cx="130" cy="48" r="5.5" fill="#cbd5e1"/>
-                    <rect x="124" y="54" width="12" height="16" rx="4" fill="#ef4444"/>
-                    <line x1="124" y1="57" x2="115" y2="50" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
-                    <line x1="136" y1="57" x2="145" y2="50" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+                <g class="${cfg.keeperClass}">
+                    <circle cx="140" cy="64" r="6" fill="#fde68a"/>
+                    <rect x="133" y="70" width="14" height="16" rx="4" fill="#ef4444"/>
+                    <line x1="133" y1="74" x2="122" y2="66" stroke="#fde68a" stroke-width="3.2" stroke-linecap="round"/>
+                    <line x1="147" y1="74" x2="158" y2="66" stroke="#fde68a" stroke-width="3.2" stroke-linecap="round"/>
+                </g>
+
+                <!-- Defenders in between -->
+                ${defendersSvg}
+
+                <!-- Striker -->
+                <g>
+                    <ellipse cx="140" cy="${cfg.strikerY + 14}" rx="9" ry="3" fill="rgba(0,0,0,0.4)"/>
+                    <circle cx="140" cy="${cfg.strikerY - 6}" r="5.5" fill="#fde68a"/>
+                    <rect x="134" y="${cfg.strikerY}" width="12" height="14" rx="4" fill="#f59e0b" stroke="#78350f" stroke-width="1"/>
                 </g>
 
                 <!-- Shot Trail -->
-                <path class="svg-trail" d="${trailPath}" fill="none" stroke="${trailColor}" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 4"/>
+                <path class="svg-trail" d="${cfg.trailPath}" fill="none" stroke="${cfg.trailColor}" stroke-width="3.5" stroke-linecap="round"/>
 
                 <!-- Target Impact Spark -->
-                <circle class="svg-spark" ${sparkPos} r="10" fill="${trailColor}" opacity="0.35"/>
-                <circle class="svg-spark" ${sparkPos} r="5" fill="#ffffff" opacity="0.7"/>
+                <circle class="svg-spark" ${cfg.sparkPos} r="14" fill="${cfg.trailColor}" opacity="0.38"/>
+                <circle class="svg-spark" ${cfg.sparkPos} r="6" fill="#ffffff" opacity="0.8"/>
 
                 <!-- Football -->
-                <g class="${ballClass}">
-                    <circle cx="130" cy="98" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-                    <polygon points="130,93 134,96 132,101 128,101 126,96" fill="#0f172a"/>
+                <g class="${cfg.ballClass}">
+                    <circle cx="140" cy="${cfg.strikerY}" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+                    <polygon points="140,${cfg.strikerY - 5} 144,${cfg.strikerY - 2} 142,${cfg.strikerY + 3} 138,${cfg.strikerY + 3} 136,${cfg.strikerY - 2}" fill="#0f172a"/>
                 </g>
             </svg>
         </div>`;
@@ -2319,14 +2570,31 @@
             answeredCount++;
             saveLiveStats();
         }
-        const isCorrect = currentQuestion.answers.some(ans => isFuzzyMatch(input, ans));
+        let isCorrect = false;
+        let matchedName = currentQuestion.answers[0];
+        let reactionTier = Number(currentQuestion.level || 1);
+
+        if (Array.isArray(currentQuestion.multiAnswers)) {
+            for (const entry of currentQuestion.multiAnswers) {
+                if (entry.names.some(ans => isFuzzyMatch(input, ans))) {
+                    isCorrect = true;
+                    matchedName = entry.names[0];
+                    reactionTier = entry.tier;
+                    break;
+                }
+            }
+        }
+        if (!isCorrect) {
+            isCorrect = currentQuestion.answers.some(ans => isFuzzyMatch(input, ans));
+        }
 
         clearInterval(timer);
 
         if (isCorrect) {
             streak++;
             const bonusTime = currentMode === 'blitz' ? Math.min(25, Math.ceil(blitzTimeLeft / 3)) : Math.min(25, timeLeft);
-            const pointsEarned = 115 + bonusTime;
+            const rarityBonus = Array.isArray(currentQuestion.multiAnswers) ? (reactionTier - 1) * 30 : 0;
+            const pointsEarned = 115 + bonusTime + rarityBonus;
             const prevLvl = getPlayerLevel(score);
             score += pointsEarned;
             updateStats();
@@ -2338,15 +2606,35 @@
 
             const newLvl = getPlayerLevel(score);
             const levelUpMsg = (currentMode === 'unlimited' && newLvl > prevLvl) ? ` | 🎉 مبروك! ترقّيت إلى المستوى ${newLvl} (${getLevelTitle(newLvl)})!` : '';
-            const reaction = getGoalReaction(currentQuestion.level, currentMode === 'blitz' ? 20 : timeLeft, streak);
+            const reaction = getGoalReaction(reactionTier, currentMode === 'blitz' ? 20 : timeLeft, streak);
 
+            const overlay = document.getElementById('goalOverlay');
             const fb = document.getElementById('feedbackBox');
-            fb.className = `feedback correct ${reaction.tierClass}`;
-            const visualHtml = currentQuestion.level >= 2 ? renderGoalKickSVG(currentQuestion.level) : '';
-            fb.innerHTML = `${visualHtml}<div class="reaction-title">${escapeHtml(reaction.title)}</div><div class="reaction-sub">الإجابة: ${escapeHtml(currentQuestion.answers[0])} (+${pointsEarned} نقطة)${escapeHtml(levelUpMsg)}</div>`;
+            if (currentMode !== 'blitz' && overlay) {
+                const tierLabel = reactionTier >= 5 ? 'أسطوري • مسافة بعيدة جداً 👑' :
+                                  reactionTier === 4 ? 'صعب جداً • بانينكا 🎩' :
+                                  reactionTier === 3 ? 'صعب • حائط بشري + TOP BINZ 🚀' :
+                                  reactionTier === 2 ? 'متوسط • ركلة جزاء 🥅' : 'سهل • انفراد مباشر ⚽';
+                overlay.className = `goal-overlay active ${reaction.tierClass}`;
+                overlay.innerHTML = `
+                    <div class="goal-overlay-card">
+                        <div class="goal-overlay-badge">${escapeHtml(tierLabel)}</div>
+                        ${renderGoalKickSVG(reactionTier)}
+                        <div class="goal-overlay-title">${escapeHtml(reaction.title)}</div>
+                        <div class="goal-overlay-sub">الإجابة: ${escapeHtml(matchedName)} (+${pointsEarned} نقطة)${escapeHtml(levelUpMsg)}</div>
+                    </div>
+                `;
+            } else {
+                fb.className = `feedback correct ${reaction.tierClass}`;
+                fb.innerHTML = `<div class="reaction-title">${escapeHtml(reaction.title)}</div><div class="reaction-sub">الإجابة: ${escapeHtml(matchedName)} (+${pointsEarned} نقطة)${escapeHtml(levelUpMsg)}</div>`;
+            }
 
-            const delayMs = currentMode === 'blitz' ? (currentQuestion.level >= 3 ? 950 : 700) : reaction.delay;
+            const delayMs = currentMode === 'blitz' ? 750 : Math.max(1500, reaction.delay);
             nextTimeout = setTimeout(() => {
+                if (overlay) {
+                    overlay.className = 'goal-overlay';
+                    overlay.innerHTML = '';
+                }
                 if (currentMode === 'daily') endRoundAndSave('أحسنت! أنهيت تسديدة اليوم 🎉', 'تم تسجيل نقاطك في رصيدك.');
                 else nextQuestion();
             }, delayMs);
@@ -2445,8 +2733,12 @@
         saveLiveStats();
         updateHelpButtonsUI();
         const hintBox = document.getElementById('hintBox');
-        const partial = getPartialHint(currentQuestion.answers);
-        hintBox.innerText = `💡 تلميح: ${partial}`;
+        if (Array.isArray(currentQuestion.multiAnswers) && currentQuestion.hint) {
+            hintBox.innerText = `💡 تلميح: ${currentQuestion.hint}`;
+        } else {
+            const partial = getPartialHint(currentQuestion.answers);
+            hintBox.innerText = `💡 تلميح: ${partial}`;
+        }
         hintBox.style.display = 'block';
         // إخفاء زر 3 خيارات لهذا السؤال فقط
         const cBtn = document.getElementById('choicesBtn');
@@ -2779,7 +3071,7 @@
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             let swReg = null;
-            navigator.serviceWorker.register('./sw.js?v=27', { updateViaCache: 'none' })
+            navigator.serviceWorker.register('./sw.js?v=29', { updateViaCache: 'none' })
                 .then((reg) => {
                     swReg = reg;
                     reg.update();
